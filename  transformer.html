@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ورشة المحوّل الكهربائي — إعدادية العامرية المهنية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #1f2529; --ivory: #ece4d4; --brass: #c9a227; --guide: #6fd98a;
+    --muted: #b4bcb7; --line: rgba(236,228,212,0.12);
+    --panel: rgba(31,37,41,0.88); --panel-solid: rgba(31,37,41,0.96);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+    --c1: #3fa9e0; --c2: #e05a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body {
+    height: 100%; background: var(--bg); color: var(--ivory);
+    font-family: 'Tajawal', sans-serif; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage canvas { display: block; }
+
+  header {
+    position: fixed; top: 20px; right: 24px; left: 24px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; pointer-events: none; z-index: 20; padding-right: 150px;
+  }
+  .title h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .title p { margin-top: 6px; font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+  .school { font-size: 13px; line-height: 1.8; color: var(--muted); text-align: center; max-width: 380px; pointer-events: none; }
+  .school strong { color: var(--ivory); font-weight: 700; }
+  .school .meta { color: var(--brass); font-size: 12px; }
+
+  .works-menu-wrapper { position: fixed; top: 20px; right: 24px; z-index: 100; pointer-events: auto; }
+  .works-btn {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ivory); background: var(--panel);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 14px 9px 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background .2s, border-color .2s, transform .15s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .works-btn:hover { background: rgba(236,228,212,0.12); border-color: rgba(201,162,39,0.4); }
+  .works-btn:active { transform: scale(0.97); }
+  .works-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .works-btn-icon { display: inline-flex; opacity: 0.85; }
+  .works-btn-chevron { transition: transform .25s; }
+  .works-btn[aria-expanded="true"] .works-btn-chevron { transform: rotate(180deg); }
+  .works-menu {
+    position: absolute; top: calc(100% + 10px); right: 0;
+    min-width: 300px; max-width: 340px;
+    background: var(--panel-solid); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 8px; box-shadow: var(--shadow-lg);
+    animation: dropdownIn .22s cubic-bezier(.2,.9,.3,1.1);
+    transform-origin: top right;
+  }
+  @keyframes dropdownIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .works-menu-header {
+    padding: 8px 12px 10px; font-size: 11px; font-weight: 700;
+    color: var(--brass); letter-spacing: .06em; text-transform: uppercase;
+    border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  }
+  .works-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border-radius: 10px; color: var(--ivory); text-decoration: none;
+    transition: background .15s; cursor: pointer;
+  }
+  .works-item:hover { background: rgba(236,228,212,0.08); }
+  .works-item.current { background: rgba(201,162,39,0.14); border: 1px solid rgba(201,162,39,0.3); padding: 9px 11px; }
+  .works-item.current .works-label { color: var(--brass); }
+  .works-icon {
+    width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center;
+    background: rgba(236,228,212,0.06); border-radius: 9px; font-size: 18px;
+  }
+  .works-item:hover .works-icon { background: rgba(236,228,212,0.12); }
+  .works-item.current .works-icon { background: rgba(201,162,39,0.2); }
+  .works-info { flex: 1; min-width: 0; }
+  .works-label { font-size: 14px; font-weight: 600; color: var(--ivory); }
+  .works-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .works-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px;
+    background: rgba(201,162,39,0.2); color: var(--brass);
+    border-radius: 4px; letter-spacing: .04em;
+  }
+
+  button {
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    color: var(--ivory); background: rgba(236,228,212,0.08);
+    border: 1px solid rgba(236,228,212,0.18);
+    border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    transition: background .2s, border-color .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover { background: rgba(236,228,212,0.16); }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .panel h2 { font-size: 13px; font-weight: 700; color: var(--brass); margin-bottom: 10px; }
+
+  .control-panel {
+    position: fixed; top: 120px; left: 24px; width: 268px;
+    display: flex; flex-direction: column; gap: 10px; z-index: 15;
+    max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .status { font-size: 13px; color: var(--muted); line-height: 1.6; min-height: 3.2em; }
+
+  .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .readout-grid > div {
+    background: rgba(236,228,212,0.045); border: 1px solid rgba(236,228,212,0.07);
+    border-radius: 10px; padding: 6px 8px; font-size: 11px; color: var(--muted); line-height: 1.5;
+  }
+  .readout-grid b {
+    display: block; color: var(--ivory); font-size: 14px;
+    font-variant-numeric: tabular-nums; font-weight: 700;
+    direction: ltr; text-align: right; margin-top: 2px;
+  }
+  .readout-grid .hi { color: var(--guide); }
+
+  .type-badge {
+    text-align: center; font-size: 12.5px; font-weight: 700;
+    padding: 7px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(236,228,212,0.04);
+    color: var(--muted);
+  }
+  .type-badge.stepup { color: var(--c2); border-color: rgba(224,90,74,0.4); background: rgba(224,90,74,0.12); }
+  .type-badge.stepdown { color: var(--c1); border-color: rgba(63,169,224,0.4); background: rgba(63,169,224,0.12); }
+  .type-badge.iso { color: var(--guide); border-color: rgba(111,217,138,0.4); background: rgba(111,217,138,0.12); }
+
+  #graph { width: 100%; height: 120px; display: block; border-radius: 10px; background: rgba(0,0,0,0.18); border: 1px solid var(--line); }
+
+  label.range {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 8px;
+    align-items: center; font-size: 12px; color: var(--muted);
+  }
+  label.range b { color: var(--ivory); font-size: 12.5px; direction: ltr; }
+  label.range input { grid-column: 1 / -1; width: 100%; accent-color: var(--brass); }
+
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: rgba(236,228,212,0.05); padding: 3px; border-radius: 12px;
+  }
+  .seg button { border: 0; border-radius: 9px; background: transparent; padding: 7px 6px; font-size: 12.5px; font-weight: 600; }
+  .seg button.active { background: rgba(201,162,39,0.18); color: var(--brass); }
+
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tools button { padding: 8px 8px; font-size: 12px; border-radius: 12px; }
+
+  .side { position: fixed; top: 120px; right: 24px; bottom: 20px; width: 312px; display: flex; flex-direction: column; gap: 12px; z-index: 15; }
+  .info { flex: 0 1 auto; max-height: 58%; overflow-y: auto; overscroll-behavior: contain; }
+  .info-title { font-size: 19px; font-weight: 800; color: var(--ivory); line-height: 1.3; }
+  .info-en { font-size: 11px; color: var(--muted); direction: ltr; text-align: right; margin: 2px 0 8px; }
+  .info-fn { font-size: 13px; line-height: 1.85; }
+  .info ul { margin: 8px 0 0; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+  .info p { font-size: 12.8px; line-height: 1.85; margin-top: 8px; }
+  .info b { color: var(--ivory); }
+  .law-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(201,162,39,0.09); border: 1px dashed rgba(201,162,39,0.4);
+  }
+  .law-title { font-size: 12px; font-weight: 700; color: var(--brass); margin-bottom: 4px; }
+  .formula {
+    direction: ltr; text-align: center; font-size: 20px; font-weight: 800;
+    font-variant-numeric: tabular-nums; letter-spacing: .3px; padding: 4px 0 2px;
+  }
+  .formula sub { font-size: .68em; }
+  .law-box p { margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+  .parts { flex: 1 1 0; min-height: 120px; overflow-y: auto; }
+  .parts ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .parts li button {
+    width: 100%; text-align: right; border-radius: 10px;
+    background: transparent; border-color: transparent;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px;
+  }
+  .parts li button:hover, .parts li button.active { background: rgba(201,162,39,0.14); border-color: rgba(201,162,39,0.35); }
+  .parts li small { color: var(--muted); font-size: 12px; }
+
+  .hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: var(--muted); line-height: 1.7; text-align: center;
+    background: rgba(31,37,41,0.75); padding: 8px 14px; border-radius: 12px;
+    border: 1px solid var(--line); white-space: nowrap; z-index: 15; backdrop-filter: blur(8px);
+  }
+  .hint .legend { color: var(--guide); }
+
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 15px; z-index: 200; background: var(--bg); }
+  #loading .spinner { width: 32px; height: 32px; margin: 0 auto 14px; border: 2px solid rgba(201,162,39,0.2); border-top-color: var(--brass); border-radius: 50%; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tabs { display: none; }
+
+  @media (max-width: 900px) { .hint { display: none; } .title p { display: none; } .school { display: none; } }
+  @media (max-width: 720px) {
+    header { flex-direction: column; top: 64px; right: 12px; left: 12px; gap: 10px; padding-right: 0; }
+    .works-menu-wrapper { top: 12px; right: 12px; }
+    .works-btn-label { display: none; }
+    .works-btn { padding: 9px; }
+    .works-menu { min-width: 260px; }
+    .title h1 { font-size: 20px; }
+    .actions button { padding: 8px 14px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; position: fixed;
+      right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; padding: 4px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; z-index: 20;
+    }
+    .tabs button { min-height: 44px; padding: 8px 4px; font-size: 14px; border: 0; border-radius: 10px; background: transparent; }
+    .tabs button[aria-selected="true"] { background: rgba(201,162,39,0.18); color: var(--brass); }
+    .control-panel, .side {
+      top: auto; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom));
+      left: 12px; width: auto; max-height: 44dvh; overflow-y: auto; overscroll-behavior: contain;
+    }
+    .info { max-height: none; flex: 1 1 auto; overflow-y: auto; }
+    .parts { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .panel { background: var(--panel-solid); }
+    body[data-tab="stage"] .side,
+    body[data-tab="info"] .control-panel,
+    body[data-tab="parts"] .control-panel,
+    body[data-tab="info"] .parts,
+    body[data-tab="parts"] #info { display: none; }
+    .parts li small { display: none; }
+    .parts li button { min-height: 44px; }
+  }
+</style>
+</head>
+<body data-tab="stage">
+
+  <div id="loading"><div><div class="spinner"></div><div>جارٍ تجهيز مختبر المحوّل…</div></div></div>
+
+  <div id="stage" role="img" aria-label="مشهد ثلاثي الأبعاد لمحوّل كهربائي: ملف ابتدائي وثانوي على قلب حديدي مع مصباح ومصدر تيار متناوب"></div>
+
+  <div class="works-menu-wrapper">
+    <button id="worksMenuBtn" class="works-btn" aria-haspopup="true" aria-expanded="false">
+      <span class="works-btn-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </span>
+      <span class="works-btn-label">الأعمال</span>
+      <svg class="works-btn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+    <div id="worksMenu" class="works-menu" role="menu" aria-label="الأعمال" hidden>
+      <div class="works-menu-header">الأعمال</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title">
+      <h1 id="workshopTitle">ورشة المحوّل الكهربائي</h1>
+      <p id="workshopSubtitle">محوّل بقلب حديدي وملفّين (ابتدائي وثانوي). غيّر عدد اللفات لترى الخفض والرفع، وبدّل بين القلب المصمت والصفائح المعزولة لتقليل ضياع الطاقة.</p>
+    </div>
+    <p class="school">
+      <strong>إعدادية العامرية المهنية</strong><br />
+      المشرفة: ست بيداء<br />
+      <span class="meta">تم برمجة هذا الموقع من ثالث اتصالات -أ- 2026-2027</span>
+    </p>
+    <div class="actions">
+      <button id="resetBtn" type="button">إعادة</button>
+      <button id="sound" type="button" aria-pressed="true">الصوت: تشغيل</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="لوحات الورشة">
+    <button type="button" role="tab" data-tab="stage" aria-selected="true">المحوّل</button>
+    <button type="button" role="tab" data-tab="info" aria-selected="false">الشرح</button>
+    <button type="button" role="tab" data-tab="parts" aria-selected="false">القطع</button>
+  </nav>
+
+  <section class="panel control-panel" aria-label="لوحة التحكم والقراءات">
+    <h2>لوحة المحوّل</h2>
+
+    <div class="readout-grid">
+      <div>الجهد الابتدائي V₁ <b id="v1Out">20.0 V</b></div>
+      <div>الجهد الثانوي V₂ <b id="v2Out" class="hi">20.0 V</b></div>
+      <div>نسبة اللفات N₂/N₁ <b id="ratioOut">1.00</b></div>
+      <div>الكفاءة <b id="effOut">95%</b></div>
+    </div>
+
+    <div class="type-badge iso" id="typeBadge">محوّل عازل (V₂ = V₁)</div>
+
+    <canvas id="graph" aria-label="رسم بياني حي للجهدين الابتدائي والثانوي"></canvas>
+
+    <label class="range">
+      عدد لفات الابتدائي N₁ <b id="n1Val">100</b>
+      <input id="n1" type="range" min="50" max="500" step="10" value="100" />
+    </label>
+
+    <label class="range">
+      عدد لفات الثانوي N₂ <b id="n2Val">100</b>
+      <input id="n2" type="range" min="50" max="1000" step="10" value="100" />
+    </label>
+
+    <label class="range">
+      جهد الدخل V₁ <b id="v1Val">20.0 V</b>
+      <input id="v1Input" type="range" min="5" max="50" step="1" value="20" />
+    </label>
+
+    <div class="seg" id="coreSeg">
+      <button type="button" data-core="laminated" class="active" aria-pressed="true">قلب صفائحي</button>
+      <button type="button" data-core="solid" aria-pressed="false">قلب مصمت</button>
+    </div>
+
+    <div class="tools">
+      <button id="preset1" type="button">خافض 20→5</button>
+      <button id="preset2" type="button">رافع 20→60</button>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <div class="side">
+    <section id="info" class="panel info" aria-live="polite"></section>
+    <aside class="panel parts" aria-label="قائمة أجزاء المحوّل">
+      <h2>أجزاء المحوّل</h2>
+      <ul id="partList"></ul>
+    </aside>
+  </div>
+
+  <div class="hint">
+    غيّر N₁ و N₂ لرؤية الخفض والرفع · <span class="legend">أزرق</span> = الجهد الابتدائي · <span style="color:var(--c2)">أحمر</span> = الجهد الثانوي
+  </div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const clamp = THREE.MathUtils.clamp;
+const mobileQuery = window.matchMedia('(max-width: 720px)');
+const isWeak = (navigator.hardwareConcurrency || 8) <= 4 || mobileQuery.matches;
+
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+const infoEl = document.getElementById('info');
+const partList = document.getElementById('partList');
+const graphCanvas = document.getElementById('graph');
+const gctx = graphCanvas.getContext('2d');
+
+// ---------- Constants ----------
+const FREQ_VISUAL = 0.6;   // Hz visible animation
+const CORE_EFF = { solid: 0.7, laminated: 0.95 };
+const V2_MAX_REF = 200;
+
+// ---------- Renderer / Scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isWeak ? 1.25 : 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1f2529');
+scene.fog = new THREE.Fog('#1f2529', 18, 34);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 1.0, 0);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.maxPolarAngle = Math.PI * 0.46;
+
+const HOME_OFFSET = new THREE.Vector3(0, 6.0, 9.4).sub(controls.target);
+let zoom = 0;
+const header = document.querySelector('header');
+const TABS_GAP = 72;
+
+function visibleSheetHeight() {
+  if (!mobileQuery.matches) return 0;
+  const pane = [...document.querySelectorAll('.control-panel, .side')]
+    .find(node => getComputedStyle(node).display !== 'none');
+  return pane ? pane.offsetHeight + TABS_GAP : 0;
+}
+function applyViewOffset() {
+  if (!mobileQuery.matches) { camera.clearViewOffset(); return; }
+  const w = window.innerWidth, h = window.innerHeight;
+  const shift = (visibleSheetHeight() - header.offsetHeight) / 2;
+  camera.setViewOffset(w, h, 0, shift, w, h);
+}
+function fitCamera() {
+  const aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = aspect;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const nextZoom = clamp(0.95 / aspect, 1, 2.2);
+  if (nextZoom !== zoom) {
+    zoom = nextZoom;
+    camera.position.copy(controls.target).addScaledVector(HOME_OFFSET, zoom);
+    controls.minDistance = 4.5 * zoom;
+    controls.maxDistance = 16 * zoom;
+  }
+  applyViewOffset();
+}
+
+// ---------- Lights ----------
+scene.add(new THREE.HemisphereLight('#f4ead8', '#2a2420', 0.6));
+const lamp = new THREE.DirectionalLight('#ffe9c7', 2.3);
+lamp.position.set(-4, 9, 5);
+lamp.castShadow = true;
+lamp.shadow.mapSize.set(isWeak ? 1024 : 2048, isWeak ? 1024 : 2048);
+lamp.shadow.camera.left = -6; lamp.shadow.camera.right = 6;
+lamp.shadow.camera.top = 6; lamp.shadow.camera.bottom = -6;
+lamp.shadow.bias = -0.0004;
+lamp.shadow.radius = 4;
+scene.add(lamp);
+const rim = new THREE.DirectionalLight('#9fb7c9', 0.55);
+rim.position.set(5, 4, -6);
+scene.add(rim);
+
+// ---------- Textures ----------
+function makeWoodTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const g = c.getContext('2d');
+  const tones = ['#6a4024', '#73472a', '#5f3a21', '#7a4d2d'];
+  const planks = 4, ph = c.height / planks;
+  let seed = 7;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let p = 0; p < planks; p++) {
+    const y0 = p * ph;
+    g.fillStyle = tones[p % tones.length];
+    g.fillRect(0, y0, c.width, ph);
+    const grd = g.createLinearGradient(0, y0, 0, y0 + ph);
+    grd.addColorStop(0, 'rgba(0,0,0,.12)');
+    grd.addColorStop(.5, 'rgba(255,210,150,.04)');
+    grd.addColorStop(1, 'rgba(0,0,0,.18)');
+    g.fillStyle = grd; g.fillRect(0, y0, c.width, ph);
+    g.save(); g.beginPath(); g.rect(0, y0, c.width, ph); g.clip();
+    for (let i = 0; i < 70; i++) {
+      const yy = y0 + rand() * ph;
+      const amp = 1 + rand() * 4;
+      const freq = .002 + rand() * .006;
+      const phase = rand() * 10;
+      g.strokeStyle = rand() > .35
+        ? `rgba(35,18,8,${.05 + rand() * .2})`
+        : `rgba(196,136,84,${.04 + rand() * .12})`;
+      g.lineWidth = .4 + rand() * 1.6;
+      g.beginPath();
+      for (let x = 0; x <= c.width; x += 12) {
+        const v = yy + Math.sin(x * freq + phase) * amp;
+        x === 0 ? g.moveTo(x, v) : g.lineTo(x, v);
+      }
+      g.stroke();
+    }
+    g.restore();
+    if (p > 0) { g.fillStyle = 'rgba(18,9,4,.85)'; g.fillRect(0, y0 - 2, c.width, 4); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+const woodMap = makeWoodTexture();
+
+function makeLabelSprite(text, color = '#ffffff') {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 192;
+  const g = c.getContext('2d');
+  g.font = 'bold 92px Tajawal, Arial';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.strokeStyle = 'rgba(0,0,0,0.9)';
+  g.lineWidth = 14;
+  g.lineJoin = 'round';
+  g.strokeText(text, 256, 100);
+  g.fillStyle = color;
+  g.fillText(text, 256, 100);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  const mat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(1.3, 0.5, 1);
+  s.renderOrder = 10;
+  s.raycast = () => {};
+  return s;
+}
+
+// ---------- Materials ----------
+const woodMat = new THREE.MeshPhysicalMaterial({ map: woodMap, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+const copperMat = new THREE.MeshStandardMaterial({ color: '#c77a3a', metalness: 0.85, roughness: 0.35 });
+const brassMat = new THREE.MeshStandardMaterial({ color: '#d1a54c', metalness: 1, roughness: 0.34 });
+const steelMat = new THREE.MeshStandardMaterial({ color: '#b8bdc2', metalness: 1, roughness: 0.34 });
+const darkMetalMat = new THREE.MeshStandardMaterial({ color: '#3a3f45', metalness: 0.85, roughness: 0.5 });
+const plasticMat = new THREE.MeshPhysicalMaterial({ color: '#1a1c1e', roughness: 0.42, clearcoat: 0.6 });
+const redMat = new THREE.MeshPhysicalMaterial({ color: '#b8352a', roughness: 0.55, clearcoat: 0.5 });
+const blueMat = new THREE.MeshPhysicalMaterial({ color: '#2c6fa6', roughness: 0.55, clearcoat: 0.5 });
+const coreMat = new THREE.MeshStandardMaterial({ color: '#7a8288', metalness: 0.85, roughness: 0.42 });
+const coreLamMat = new THREE.MeshStandardMaterial({ color: '#8a9298', metalness: 0.8, roughness: 0.5 });
+const insulatorMat = new THREE.MeshStandardMaterial({ color: '#18181a', roughness: 0.95 });
+const wireRed = new THREE.MeshStandardMaterial({ color: '#b0352a', roughness: 0.6 });
+const wireBlue = new THREE.MeshStandardMaterial({ color: '#2c6fa6', roughness: 0.6 });
+
+function mesh(geo, mat) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function rbox(w, h, d, r) { return new RoundedBoxGeometry(w, h, d, 3, r); }
+
+// ---------- Table / Floor ----------
+const TABLE_W = 9, TABLE_D = 5.6, TABLE_T = 0.28;
+const table = new THREE.Group();
+const top = new THREE.Mesh(new RoundedBoxGeometry(TABLE_W, TABLE_T, TABLE_D, 4, 0.07), woodMat);
+top.position.y = -TABLE_T / 2;
+top.receiveShadow = true; top.castShadow = true;
+table.add(top);
+[[-3.8, -2.2], [3.8, -2.2], [-3.8, 2.2], [3.8, 2.2]].forEach(([x, z]) => {
+  const leg = mesh(new THREE.BoxGeometry(0.26, 3.1, 0.26), woodMat);
+  leg.position.set(x, -1.72, z);
+  table.add(leg);
+});
+scene.add(table);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({ color: '#22282c', roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -3.45;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// ---------- Dust ----------
+const dustCount = mobileQuery.matches ? 60 : 140;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+const dustSeed = new Float32Array(dustCount);
+const DUST_BOX = { x: 11, y: 5, z: 8, yOff: 0.4 };
+for (let i = 0; i < dustCount; i++) {
+  dustPos[i * 3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+  dustPos[i * 3 + 1] = Math.random() * DUST_BOX.y + DUST_BOX.yOff;
+  dustPos[i * 3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+  dustSeed[i]        = Math.random() * Math.PI * 2;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMap = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,246,224,1)');
+  grad.addColorStop(0.4, 'rgba(255,240,210,0.55)');
+  grad.addColorStop(1, 'rgba(255,240,210,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  size: 0.09, map: dustMap, color: '#fff4d9', transparent: true,
+  opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+scene.add(dust);
+const dustAttrib = dustGeo.getAttribute('position');
+function updateDust(dt, now) {
+  for (let i = 0; i < dustCount; i++) {
+    const i3 = i * 3;
+    const seed = dustSeed[i];
+    dustPos[i3]     += Math.sin(now * 0.0008 + seed) * dt * 0.18;
+    dustPos[i3 + 1] += dt * (0.06 + 0.09 * Math.sin(now * 0.0006 + seed * 1.7));
+    dustPos[i3 + 2] += Math.cos(now * 0.0007 + seed * 2.1) * dt * 0.15;
+    if (dustPos[i3 + 1] > DUST_BOX.y + DUST_BOX.yOff) {
+      dustPos[i3 + 1] = DUST_BOX.yOff;
+      dustPos[i3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+      dustPos[i3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+    }
+    if (Math.abs(dustPos[i3])     > DUST_BOX.x / 2) dustPos[i3]     *= -0.98;
+    if (Math.abs(dustPos[i3 + 2]) > DUST_BOX.z / 2) dustPos[i3 + 2] *= -0.98;
+  }
+  dustAttrib.needsUpdate = true;
+}
+
+// ---------- Transformer components ----------
+const CORE_X = 0.85;
+const CORE_Y_BOT = 0.55;
+const CORE_Y_TOP = 1.55;
+const CORE_W = 0.3;
+const CORE_T = 0.28;
+
+// Core (laminated vs solid)
+const coreLaminated = new THREE.Group();
+const coreSolid = new THREE.Group();
+scene.add(coreLaminated, coreSolid);
+
+function buildCoreSegment(parent, x, y, w, h, d, laminated) {
+  if (!laminated) {
+    const box = mesh(rbox(w, h, d, 0.025), coreMat);
+    box.position.set(x, y, 0);
+    parent.add(box);
+    return;
+  }
+  const sheets = 6;
+  const thickness = d / sheets;
+  const gap = thickness * 0.15;
+  const sheetD = thickness - gap;
+  const totalD = sheets * sheetD + (sheets - 1) * gap;
+  for (let i = 0; i < sheets; i++) {
+    const z = -totalD / 2 + sheetD / 2 + i * (sheetD + gap);
+    const box = mesh(rbox(w, h, sheetD, 0.02), coreLamMat);
+    box.position.set(x, y, z);
+    parent.add(box);
+  }
+}
+
+function buildCore(laminated) {
+  const target = laminated ? coreLaminated : coreSolid;
+  target.clear();
+  // Left leg
+  buildCoreSegment(target, -CORE_X, (CORE_Y_BOT + CORE_Y_TOP) / 2, CORE_W, CORE_Y_TOP - CORE_Y_BOT, CORE_T, laminated);
+  // Right leg
+  buildCoreSegment(target, CORE_X, (CORE_Y_BOT + CORE_Y_TOP) / 2, CORE_W, CORE_Y_TOP - CORE_Y_BOT, CORE_T, laminated);
+  // Top bar (extends past legs to form frame)
+  buildCoreSegment(target, 0, CORE_Y_TOP - CORE_W / 2 + CORE_W / 2, CORE_X * 2 + CORE_W, CORE_W, CORE_T, laminated);
+  // Bottom bar
+  buildCoreSegment(target, 0, CORE_Y_BOT, CORE_X * 2 + CORE_W, CORE_W, CORE_T, laminated);
+}
+buildCore(true);
+coreSolid.visible = false;
+
+// Coil builder (helix around a vertical leg)
+function makeCoilHelix(cx, yStart, yEnd, radius, turns) {
+  const pts = [];
+  const N = turns * 26;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const ang = t * turns * Math.PI * 2;
+    const y = yStart + (yEnd - yStart) * t;
+    pts.push(new THREE.Vector3(
+      cx + Math.cos(ang) * radius,
+      y,
+      Math.sin(ang) * radius
+    ));
+  }
+  return new THREE.CatmullRomCurve3(pts);
+}
+
+// Primary coil (left leg)
+const primaryCoilMat = new THREE.MeshStandardMaterial({
+  color: '#c77a3a', metalness: 0.85, roughness: 0.35,
+  emissive: new THREE.Color('#3fa9e0'), emissiveIntensity: 0
+});
+const primaryTurns = 10;
+const primaryCurve = makeCoilHelix(-CORE_X, 0.78, 1.32, CORE_W / 2 + 0.08, primaryTurns);
+const primaryCoilMesh = mesh(new THREE.TubeGeometry(primaryCurve, 400, 0.032, 10, false), primaryCoilMat);
+scene.add(primaryCoilMesh);
+
+// Secondary coil (right leg)
+const secondaryCoilMat = new THREE.MeshStandardMaterial({
+  color: '#c77a3a', metalness: 0.85, roughness: 0.35,
+  emissive: new THREE.Color('#e05a4a'), emissiveIntensity: 0
+});
+const secondaryTurns = 10;
+const secondaryCurve = makeCoilHelix(CORE_X, 0.78, 1.32, CORE_W / 2 + 0.08, secondaryTurns);
+const secondaryCoilMesh = mesh(new THREE.TubeGeometry(secondaryCurve, 400, 0.032, 10, false), secondaryCoilMat);
+scene.add(secondaryCoilMesh);
+
+// ---------- Field arrows in the core ----------
+const fieldGroup = new THREE.Group();
+scene.add(fieldGroup);
+const fieldArrows = [];
+function makeFieldArrow(x, y, dir) {
+  const arrow = new THREE.Group();
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.018, 0.018, 0.3, 8),
+    new THREE.MeshBasicMaterial({ color: '#c9a227', transparent: true, opacity: 0.7 })
+  );
+  arrow.add(shaft);
+  const head = new THREE.Mesh(
+    new THREE.ConeGeometry(0.055, 0.12, 10),
+    new THREE.MeshBasicMaterial({ color: '#c9a227', transparent: true, opacity: 0.7 })
+  );
+  head.position.y = 0.21;
+  arrow.add(head);
+  arrow.position.set(x, y, 0);
+  arrow.userData.baseDir = dir;
+  arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+  arrow.userData.baseQuat = arrow.quaternion.clone();
+  fieldGroup.add(arrow);
+  fieldArrows.push(arrow);
+  return arrow;
+}
+// Arrows going up through left leg (and right leg) - flow direction reverses with AC
+makeFieldArrow(-CORE_X, 1.05, new THREE.Vector3(0, 1, 0));
+makeFieldArrow(CORE_X, 1.05, new THREE.Vector3(0, 1, 0));
+makeFieldArrow(0, CORE_Y_TOP - CORE_W / 2, new THREE.Vector3(1, 0, 0));
+makeFieldArrow(0, CORE_Y_BOT, new THREE.Vector3(-1, 0, 0));
+
+// ---------- AC source (left) ----------
+const acSource = new THREE.Group();
+acSource.position.set(-2.6, 0.55, 0);
+scene.add(acSource);
+const acBox = mesh(rbox(0.9, 0.65, 0.55, 0.04), plasticMat);
+acSource.add(acBox);
+const acTop = mesh(rbox(0.92, 0.08, 0.57, 0.02), redMat);
+acTop.position.y = 0.34;
+acSource.add(acTop);
+// AC symbol on top - a small disc with "AC" texture
+const acLabelDisc = new THREE.Mesh(
+  new THREE.CircleGeometry(0.14, 32),
+  new THREE.MeshBasicMaterial({ color: '#0a0a0a' })
+);
+acLabelDisc.rotation.x = -Math.PI / 2;
+acLabelDisc.position.y = 0.39;
+acSource.add(acLabelDisc);
+// Plus/minus style terminals (AC ~ symbol)
+[-0.25, 0.25].forEach(x => {
+  const term = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 16), brassMat);
+  term.position.set(x, 0.2, 0.35);
+  acSource.add(term);
+  const knob = mesh(new THREE.SphereGeometry(0.07, 16, 12), x < 0 ? blueMat : redMat);
+  knob.position.set(x, 0.2, 0.43);
+  acSource.add(knob);
+});
+// Wires from AC to primary coil
+const wireGroup = new THREE.Group();
+scene.add(wireGroup);
+function addWire(parent, a, b, mat, bias = 0) {
+  const p1 = new THREE.Vector3(a.x + (a.x < 0 ? -0.15 : 0.15), 0.1, a.z + 0.2);
+  const p2 = new THREE.Vector3((a.x + b.x) / 2 + bias, 0.05, Math.max(a.z, b.z) + 0.3);
+  const p3 = new THREE.Vector3(b.x + (b.x < 0 ? 0.12 : -0.12), 0.1, b.z - 0.15);
+  const curve = new THREE.CatmullRomCurve3([a.clone(), p1, p2, p3, b.clone()]);
+  parent.add(mesh(new THREE.TubeGeometry(curve, 60, 0.016, 8, false), mat));
+}
+// AC to primary
+addWire(wireGroup, new THREE.Vector3(-2.35, 0.75, 0.35), new THREE.Vector3(-CORE_X - 0.05, 0.78, -0.18), wireBlue, 0.2);
+addWire(wireGroup, new THREE.Vector3(-2.85, 0.75, 0.35), new THREE.Vector3(-CORE_X - 0.05, 1.32, -0.18), wireBlue, -0.2);
+
+// ---------- Lamp (right) ----------
+const lampGroup = new THREE.Group();
+lampGroup.position.set(2.6, 0.55, 0);
+scene.add(lampGroup);
+const lampBase = mesh(rbox(0.55, 0.18, 0.45, 0.03), darkMetalMat);
+lampGroup.add(lampBase);
+const lampScrew = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.18, 20), brassMat);
+lampScrew.position.y = 0.18;
+lampGroup.add(lampScrew);
+const lampMat = new THREE.MeshPhysicalMaterial({
+  color: '#fff5d8', roughness: 0.15, clearcoat: 0.9, clearcoatRoughness: 0.08,
+  emissive: new THREE.Color('#ffd76a'), emissiveIntensity: 0,
+  transparent: true, opacity: 0.85
+});
+const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 32, 24), lampMat);
+lampBulb.position.y = 0.5;
+lampGroup.add(lampBulb);
+const lampLight = new THREE.PointLight('#ffd76a', 0, 6, 2);
+lampLight.position.set(2.6, 1.05, 0);
+scene.add(lampLight);
+// wires from secondary to lamp
+addWire(wireGroup, new THREE.Vector3(CORE_X + 0.05, 0.78, -0.18), new THREE.Vector3(2.35, 0.65, 0.35), wireRed, -0.15);
+addWire(wireGroup, new THREE.Vector3(CORE_X + 0.05, 1.32, -0.18), new THREE.Vector3(2.85, 0.65, 0.35), wireRed, 0.15);
+
+// ---------- Labels ----------
+const labelPrimary = makeLabelSprite('N₁', '#3fa9e0');
+labelPrimary.position.set(-CORE_X, 1.72, 0);
+scene.add(labelPrimary);
+const labelSecondary = makeLabelSprite('N₂', '#e05a4a');
+labelSecondary.position.set(CORE_X, 1.72, 0);
+scene.add(labelSecondary);
+const labelAC = makeLabelSprite('AC', '#ffd76a');
+labelAC.position.set(-2.6, 1.15, 0);
+labelAC.scale.set(0.9, 0.35, 1);
+scene.add(labelAC);
+const labelLamp = makeLabelSprite('حمل', '#ffd76a');
+labelLamp.position.set(2.6, 1.15, 0);
+labelLamp.scale.set(1.0, 0.38, 1);
+scene.add(labelLamp);
+
+// ---------- Parts metadata ----------
+const PARTS = {
+  primary: {
+    name: 'الملف الابتدائي', en: 'Primary Coil', note: 'يستقبل الجهد',
+    fn: 'الملف الذي يتصل بمصدر التيار المتناوب. يمر فيه تيار متناوب فيولّد فيضًا مغناطيسيًا متغيرًا ينتقل عبر القلب الحديدي إلى الملف الثانوي (الحث المتبادل).',
+    list: ['عدد لفاته N₁.', 'يُغذّى بجهد V₁.', 'يتصل بمصدر AC.'],
+    place: 'على الساق اليسرى للقلب الحديدي.'
+  },
+  secondary: {
+    name: 'الملف الثانوي', en: 'Secondary Coil', note: 'يولّد الجهد الناتج',
+    fn: 'الملف الذي يستقبل الفيض المتغير من القلب فيتولد فيه جهد محتث V₂ يعتمد على نسبة لفاته إلى لفات الابتدائي.',
+    list: ['عدد لفاته N₂.', 'V₂ = V₁ × (N₂/N₁).', 'إذا N₂ > N₁ فالمحوّل رافع.'],
+    place: 'على الساق اليمنى للقلب الحديدي.'
+  },
+  core: {
+    name: 'القلب الحديدي', en: 'Iron Core', note: 'ينقل الفيض',
+    fn: 'قلب من الحديد المطاوع (صفائح رقيقة معزولة) يوجّه الفيض المغناطيسي من الملف الابتدائي إلى الثانوي بكفاءة عالية. الصفائح المعزولة تقلل التيارات الدوامة وضياع الطاقة.',
+    list: ['قلب صفائحي معزول: كفاءة عالية (95%).', 'قلب مصمت: تيارات دوامة أكثر وكفاءة أقل (70%).'],
+    place: 'بين الملفين، على شكل إطار مغلق.'
+  },
+  ac: {
+    name: 'مصدر التيار المتناوب', en: 'AC Source', note: 'يغذّي الابتدائي',
+    fn: 'مصدر للجهد المتناوب (V₁). المحوّل لا يعمل على التيار المستمر، لأن الفيض الثابت لا يولّد قوة دافعة محتثة في الثانوي (يجب أن يكون الفيض متغيرًا).',
+    list: ['جهد متناوب V₁.', 'تردد ثابت (50 هرتز).', 'يتصل بطرفي الملف الابتدائي.'],
+    place: 'على يسار الطاولة.'
+  },
+  lamp: {
+    name: 'الحمل (المصباح)', en: 'Load (Lamp)', note: 'يضيء بالجهد الناتج',
+    fn: 'حمل كهربائي يضيء بجهد V₂. كلما زاد عدد لفّات الثانوي زاد الجهد الناتج وزاد سطوع المصباح (رافع)، وكلما قلّت قلّ الجهد (خافض).',
+    list: ['سطوعه ∝ V₂.', 'يتصل بطرفي الملف الثانوي.'],
+    place: 'على يمين الطاولة.'
+  }
+};
+const PART_ORDER = ['primary', 'secondary', 'core', 'ac', 'lamp'];
+
+// ---------- Info panel ----------
+const GENERAL_HTML = `
+<div class="info-title">المحوّل الكهربائي</div>
+<div class="info-en">Electrical Transformer</div>
+<p class="info-fn">جهاز يعتمد على الحث المتبادل لنقل الطاقة الكهربائية من ملف إلى آخر عبر قلب حديدي، مع تغيير الجهد بمقدار محدد. يعمل على التيار المتناوب فقط.</p>
+
+<div class="law-box">
+  <div class="law-title">قانون المحوّل</div>
+  <div class="formula">V<sub>2</sub> / V<sub>1</sub> = N<sub>2</sub> / N<sub>1</sub></div>
+  <p>الجهد الثانوي V₂ يساوي الجهد الابتدائي V₁ مضروبًا في نسبة عدد لفات الثانوي N₂ إلى الابتدائي N₁.</p>
+</div>
+
+<div class="law-box">
+  <div class="law-title">التيار والطاقة</div>
+  <div class="formula">V<sub>1</sub> I<sub>1</sub> = V<sub>2</sub> I<sub>2</sub></div>
+  <p>الطاقة الداخلة تساوي الطاقة الخارجة (في المحوّل المثالي). إذا رفعنا الجهد انخفض التيار بنفس النسبة.</p>
+</div>
+
+<p><b>أنواع المحوّلات:</b></p>
+<ul>
+  <li><b>محوّل رافع:</b> N₂ &gt; N₁ (V₂ &gt; V₁).</li>
+  <li><b>محوّل خافض:</b> N₂ &lt; N₁ (V₂ &lt; V₁).</li>
+  <li><b>محوّل عازل:</b> N₂ = N₁ (V₂ = V₁) — للعزل الكهربائي.</li>
+</ul>
+
+<p><b>لماذا قلب صفائحي؟</b> القلب المصمت يتعرض لتيارات دوامة كبيرة تتحول إلى حرارة وتضيع الطاقة. الصفائح المعزولة تقطع مسارات التيارات الدوامة فتقل الحرارة وترتفع الكفاءة.</p>
+
+<p><b>لماذا لا يعمل المحوّل على التيار المستمر؟</b> لأن الفيض المغناطيسي يحتاج إلى تغيّر مستمر لتوليد جهد محتث في الثانوي (قانون فاراداي). التيار المستمر يعطي فيضًا ثابتًا فلا يتولد جهد ثانوي.</p>
+
+<details>
+  <summary>تطبيقات المحوّل</summary>
+  <p>• في شبكات نقل الطاقة: رفع الجهد لتقليل ضياع التيار على خطوط النقل الطويلة.<br>
+  • في توزيع الطاقة للمنازل: خفض الجهد من 11kV إلى 220V.<br>
+  • في الشواحن ومحوّلات الهواتف والأجهزة الإلكترونية.<br>
+  • في محوّلات القياس (محوّل الجهد والتيار).</p>
+</details>
+`;
+
+function buildPartList() {
+  partList.innerHTML = '';
+  PART_ORDER.forEach(id => {
+    const p = PARTS[id];
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `<span>${p.name}</span><small>${p.note || ''}</small>`;
+    btn.addEventListener('click', () => { selectPart(id); if (mobileQuery.matches) showTab('info'); });
+    li.appendChild(btn);
+    partList.appendChild(li);
+  });
+}
+
+function renderInfo(id) {
+  if (!id) { infoEl.innerHTML = GENERAL_HTML; return; }
+  const p = PARTS[id];
+  if (!p) { infoEl.innerHTML = GENERAL_HTML; return; }
+  let html = `
+    <div class="info-title">${p.name}</div>
+    <div class="info-en">${p.en}</div>
+    <p class="info-fn">${p.fn}</p>
+  `;
+  if (p.list && p.list.length) {
+    html += '<ul>' + p.list.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  }
+  if (p.place) html += `<p class="info-place">أين يوجد: ${p.place}</p>`;
+  html += `<button type="button" id="backInfo" style="margin-top:10px">عرض الشرح العام</button>`;
+  infoEl.innerHTML = html;
+  const back = infoEl.querySelector('#backInfo');
+  if (back) back.addEventListener('click', () => selectPart(null));
+  infoEl.scrollTop = 0;
+}
+
+let selectedId = null;
+function selectPart(id) {
+  selectedId = id;
+  renderInfo(id);
+  partList.querySelectorAll('button').forEach((btn, i) => {
+    btn.classList.toggle('active', PART_ORDER[i] === id);
+  });
+}
+
+// ---------- State ----------
+const state = {
+  n1: 100,
+  n2: 100,
+  v1: 20,
+  core: 'laminated',
+  phase: 0,
+  samples: [],
+  v2: 20,
+  eff: 0.95
+};
+
+// ---------- UI refs ----------
+const v1Out = document.getElementById('v1Out');
+const v2Out = document.getElementById('v2Out');
+const ratioOut = document.getElementById('ratioOut');
+const effOut = document.getElementById('effOut');
+const typeBadge = document.getElementById('typeBadge');
+const n1Input = document.getElementById('n1');
+const n2Input = document.getElementById('n2');
+const v1Input = document.getElementById('v1Input');
+const n1Val = document.getElementById('n1Val');
+const n2Val = document.getElementById('n2Val');
+const v1Val = document.getElementById('v1Val');
+const coreButtons = [...document.querySelectorAll('#coreSeg button')];
+const preset1Btn = document.getElementById('preset1');
+const preset2Btn = document.getElementById('preset2');
+const resetBtn = document.getElementById('resetBtn');
+const soundBtn = document.getElementById('sound');
+const tabButtons = [...document.querySelectorAll('.tabs [data-tab]')];
+
+function showTab(name) {
+  document.body.dataset.tab = name;
+  tabButtons.forEach(btn => {
+    const sel = btn.dataset.tab === name;
+    btn.setAttribute('aria-selected', String(sel));
+    btn.tabIndex = sel ? 0 : -1;
+  });
+  requestAnimationFrame(applyViewOffset);
+}
+tabButtons.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+
+// ---------- Compute physics ----------
+function recompute() {
+  state.v2 = state.v1 * (state.n2 / state.n1) * state.eff;
+  v2Out.textContent = `${state.v2.toFixed(1)} V`;
+  v1Out.textContent = `${state.v1.toFixed(1)} V`;
+  ratioOut.textContent = (state.n2 / state.n1).toFixed(2);
+  effOut.textContent = `${(state.eff * 100).toFixed(0)}%`;
+
+  const ratio = state.n2 / state.n1;
+  if (Math.abs(ratio - 1) < 0.02) {
+    typeBadge.className = 'type-badge iso';
+    typeBadge.textContent = 'محوّل عازل (V₂ ≈ V₁)';
+  } else if (ratio > 1) {
+    typeBadge.className = 'type-badge stepup';
+    typeBadge.textContent = `محوّل رافع — V₂ أكبر من V₁ بنسبة ${ratio.toFixed(2)}×`;
+  } else {
+    typeBadge.className = 'type-badge stepdown';
+    typeBadge.textContent = `محوّل خافض — V₂ أصغر من V₁ بنسبة ${ratio.toFixed(2)}×`;
+  }
+}
+
+// ---------- Update core visuals ----------
+function applyCore() {
+  const laminated = state.core === 'laminated';
+  coreLaminated.visible = laminated;
+  coreSolid.visible = !laminated;
+  state.eff = CORE_EFF[state.core];
+  coreButtons.forEach(b => {
+    const on = b.dataset.core === state.core;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  recompute();
+  if (laminated) {
+    setStatus('قلب صفائحي معزول: التيارات الدوامة قليلة، الكفاءة عالية (95%).');
+  } else {
+    setStatus('قلب مصمت: تيارات دوامة كبيرة → حرارة عالية → الكفاءة أقل (70%).');
+  }
+}
+
+coreButtons.forEach(btn => btn.addEventListener('click', () => {
+  state.core = btn.dataset.core;
+  applyCore();
+}));
+
+// ---------- Sliders ----------
+n1Input.addEventListener('input', () => {
+  state.n1 = +n1Input.value;
+  n1Val.textContent = String(state.n1);
+  recompute();
+});
+n2Input.addEventListener('input', () => {
+  state.n2 = +n2Input.value;
+  n2Val.textContent = String(state.n2);
+  recompute();
+});
+v1Input.addEventListener('input', () => {
+  state.v1 = +v1Input.value;
+  v1Val.textContent = state.v1.toFixed(1) + ' V';
+  recompute();
+});
+
+// ---------- Presets ----------
+preset1Btn.addEventListener('click', () => {
+  // Step-down: N2 < N1
+  state.n1 = 400; state.n2 = 100; state.v1 = 20;
+  n1Input.value = '400'; n2Input.value = '100'; v1Input.value = '20';
+  n1Val.textContent = '400'; n2Val.textContent = '100'; v1Val.textContent = '20.0 V';
+  recompute();
+  setStatus('محوّل خافض: 20V → 5V تقريبًا (N₂/N₁ = 0.25).');
+});
+preset2Btn.addEventListener('click', () => {
+  // Step-up: N2 > N1
+  state.n1 = 100; state.n2 = 300; state.v1 = 20;
+  n1Input.value = '100'; n2Input.value = '300'; v1Input.value = '20';
+  n1Val.textContent = '100'; n2Val.textContent = '300'; v1Val.textContent = '20.0 V';
+  recompute();
+  setStatus('محوّل رافع: 20V → 57V تقريبًا (N₂/N₁ = 3). المصباح يضيء أكثر.');
+});
+
+// ---------- Reset ----------
+resetBtn.addEventListener('click', () => {
+  state.n1 = 100; state.n2 = 100; state.v1 = 20; state.core = 'laminated';
+  n1Input.value = '100'; n2Input.value = '100'; v1Input.value = '20';
+  n1Val.textContent = '100'; n2Val.textContent = '100'; v1Val.textContent = '20.0 V';
+  applyCore();
+  state.samples = [];
+  setStatus('أُعيد المحوّل إلى الوضع الافتراضي: محوّل عازل (V₂ = V₁) بقلب صفائحي.');
+});
+
+function setStatus(text) { statusEl.textContent = text; }
+
+// ---------- Sound ----------
+const sound = { ctx: null, master: null, enabled: true };
+function audioContext() {
+  if (!sound.ctx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    sound.ctx = new Ctx();
+    sound.master = sound.ctx.createGain();
+    sound.master.gain.value = 0.5;
+    sound.master.connect(sound.ctx.destination);
+  }
+  if (sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function noiseBurst({ start = 0, duration = 0.05, freq = 3500, q = 2, gain = 0.4 }) {
+  const ctx = audioContext();
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = freq; filter.Q.value = q;
+  const env = ctx.createGain(); env.gain.value = gain;
+  src.connect(filter).connect(env).connect(sound.master);
+  src.start(ctx.currentTime + start);
+}
+soundBtn.addEventListener('click', e => {
+  sound.enabled = !sound.enabled;
+  e.currentTarget.textContent = sound.enabled ? 'الصوت: تشغيل' : 'الصوت: إيقاف';
+  e.currentTarget.setAttribute('aria-pressed', String(sound.enabled));
+});
+
+// ---------- Graph ----------
+function drawGraph() {
+  const w = graphCanvas.clientWidth;
+  const h = graphCanvas.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+  if (graphCanvas.width !== tw || graphCanvas.height !== th) {
+    graphCanvas.width = tw; graphCanvas.height = th;
+  }
+  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gctx.clearRect(0, 0, w, h);
+  gctx.fillStyle = 'rgba(0,0,0,0.16)';
+  gctx.fillRect(0, 0, w, h);
+
+  const mid = h / 2;
+  gctx.strokeStyle = 'rgba(236,228,212,0.18)';
+  gctx.lineWidth = 1;
+  gctx.beginPath(); gctx.moveTo(0, mid); gctx.lineTo(w, mid); gctx.stroke();
+
+  // Draw two sine waves: input (blue) and output (red)
+  const nowSec = performance.now() / 1000;
+  const windowSec = 4;
+  const v1Amp = Math.min(state.v1, 50);
+  const v2Amp = Math.min(state.v2, 50);
+  const maxAmp = Math.max(v1Amp, v2Amp, 1);
+
+  const N = 240;
+  const drawWave = (color, amp, phaseShift) => {
+    gctx.strokeStyle = color;
+    gctx.lineWidth = 2.2;
+    gctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * windowSec;
+      const x = (i / N) * w;
+      const yy = mid - (amp / maxAmp) * (mid - 14) * Math.sin(2 * Math.PI * FREQ_VISUAL * (t - nowSec % 10 + phaseShift));
+      if (i === 0) gctx.moveTo(x, yy); else gctx.lineTo(x, yy);
+    }
+    gctx.stroke();
+  };
+  drawWave('#3fa9e0', v1Amp, 0);
+  drawWave('#e05a4a', v2Amp, Math.PI); // 180° out of phase
+
+  // Legend
+  gctx.font = '11px Tajawal, Arial';
+  gctx.textAlign = 'right';
+  gctx.fillStyle = '#3fa9e0';
+  gctx.fillText('V₁', w - 8, 14);
+  gctx.fillStyle = '#e05a4a';
+  gctx.fillText('V₂', w - 8, 28);
+}
+
+// ---------- Animation ----------
+let lastFrame = performance.now();
+let lastUI = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+  lastFrame = now;
+
+  state.phase += dt * 2 * Math.PI * FREQ_VISUAL;
+  const s = Math.sin(state.phase);
+  const absS = Math.abs(s);
+
+  // Coil emissive glow pulsing with AC
+  primaryCoilMat.emissiveIntensity = absS * 0.45;
+  secondaryCoilMat.emissiveIntensity = absS * 0.45;
+
+  // Field arrows flip direction
+  fieldArrows.forEach(a => {
+    const dir = a.userData.baseDir.clone().multiplyScalar(s >= 0 ? 1 : -1);
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    a.quaternion.copy(q);
+    // subtle opacity pulse
+    a.children.forEach(c => {
+      if (c.material) c.material.opacity = 0.4 + absS * 0.5;
+    });
+  });
+
+  // Lamp brightness
+  const lampBright = Math.min(1, state.v2 / 60) * absS;
+  lampMat.emissiveIntensity = lampBright * 2.5;
+  lampLight.intensity = lampBright * 4;
+
+  updateDust(dt, now);
+
+  if (now - lastUI > 70) {
+    lastUI = now;
+    drawGraph();
+  }
+
+  controls.update();
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+
+// ---------- Init ----------
+window.addEventListener('resize', fitCamera);
+if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', fitCamera);
+
+buildPartList();
+renderInfo(null);
+applyCore();
+setStatus('محوّل عازل افتراضيًا. غيّر N₁ أو N₂ أو V₁، أو جرّب زرّي «خافض» و«رافع».');
+fitCamera();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

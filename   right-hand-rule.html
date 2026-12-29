@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ورشة قاعدة الكف اليمنى — إعدادية العامرية المهنية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #1f2529; --ivory: #ece4d4; --brass: #c9a227; --guide: #6fd98a;
+    --muted: #b4bcb7; --line: rgba(236,228,212,0.12);
+    --panel: rgba(31,37,41,0.88); --panel-solid: rgba(31,37,41,0.96);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+    --c-green: #6fd98a; --c-blue: #3fa9e0; --c-red: #e05a4a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body {
+    height: 100%; background: var(--bg); color: var(--ivory);
+    font-family: 'Tajawal', sans-serif; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage canvas { display: block; }
+
+  header {
+    position: fixed; top: 20px; right: 24px; left: 24px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; pointer-events: none; z-index: 20; padding-right: 150px;
+  }
+  .title h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .title p { margin-top: 6px; font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+  .school { font-size: 13px; line-height: 1.8; color: var(--muted); text-align: center; max-width: 380px; pointer-events: none; }
+  .school strong { color: var(--ivory); font-weight: 700; }
+  .school .meta { color: var(--brass); font-size: 12px; }
+
+  .works-menu-wrapper { position: fixed; top: 20px; right: 24px; z-index: 100; pointer-events: auto; }
+  .works-btn {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ivory); background: var(--panel);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 14px 9px 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background .2s, border-color .2s, transform .15s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .works-btn:hover { background: rgba(236,228,212,0.12); border-color: rgba(201,162,39,0.4); }
+  .works-btn:active { transform: scale(0.97); }
+  .works-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .works-btn-icon { display: inline-flex; opacity: 0.85; }
+  .works-btn-chevron { transition: transform .25s; }
+  .works-btn[aria-expanded="true"] .works-btn-chevron { transform: rotate(180deg); }
+  .works-menu {
+    position: absolute; top: calc(100% + 10px); right: 0;
+    min-width: 300px; max-width: 340px;
+    background: var(--panel-solid); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 8px; box-shadow: var(--shadow-lg);
+    animation: dropdownIn .22s cubic-bezier(.2,.9,.3,1.1);
+    transform-origin: top right;
+  }
+  @keyframes dropdownIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .works-menu-header {
+    padding: 8px 12px 10px; font-size: 11px; font-weight: 700;
+    color: var(--brass); letter-spacing: .06em; text-transform: uppercase;
+    border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  }
+  .works-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border-radius: 10px; color: var(--ivory); text-decoration: none;
+    transition: background .15s; cursor: pointer;
+  }
+  .works-item:hover { background: rgba(236,228,212,0.08); }
+  .works-item.current { background: rgba(201,162,39,0.14); border: 1px solid rgba(201,162,39,0.3); padding: 9px 11px; }
+  .works-item.current .works-label { color: var(--brass); }
+  .works-icon {
+    width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center;
+    background: rgba(236,228,212,0.06); border-radius: 9px; font-size: 18px;
+  }
+  .works-item:hover .works-icon { background: rgba(236,228,212,0.12); }
+  .works-item.current .works-icon { background: rgba(201,162,39,0.2); }
+  .works-info { flex: 1; min-width: 0; }
+  .works-label { font-size: 14px; font-weight: 600; color: var(--ivory); }
+  .works-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .works-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px;
+    background: rgba(201,162,39,0.2); color: var(--brass);
+    border-radius: 4px; letter-spacing: .04em;
+  }
+
+  button {
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    color: var(--ivory); background: rgba(236,228,212,0.08);
+    border: 1px solid rgba(236,228,212,0.18);
+    border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    transition: background .2s, border-color .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover { background: rgba(236,228,212,0.16); }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .panel h2 { font-size: 13px; font-weight: 700; color: var(--brass); margin-bottom: 10px; }
+
+  .control-panel {
+    position: fixed; top: 120px; left: 24px; width: 264px;
+    display: flex; flex-direction: column; gap: 10px; z-index: 15;
+    max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .status { font-size: 13px; color: var(--muted); line-height: 1.6; min-height: 3.2em; }
+
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: rgba(236,228,212,0.05); padding: 3px; border-radius: 12px;
+  }
+  .seg button { border: 0; border-radius: 9px; background: transparent; padding: 8px 6px; font-size: 13px; font-weight: 600; }
+  .seg button.active { background: rgba(201,162,39,0.18); color: var(--brass); }
+
+  .legend-box {
+    display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(236,228,212,0.04); border: 1px solid rgba(236,228,212,0.08);
+  }
+  .legend-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.5; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 8px currentColor; }
+  .legend-row b { color: var(--ivory); font-weight: 700; }
+  .legend-row span { color: var(--muted); }
+
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tools button { padding: 8px 8px; font-size: 12px; border-radius: 12px; }
+
+  .side { position: fixed; top: 120px; right: 24px; bottom: 20px; width: 312px; display: flex; flex-direction: column; gap: 12px; z-index: 15; }
+  .info { flex: 0 1 auto; max-height: 58%; overflow-y: auto; overscroll-behavior: contain; }
+  .info-title { font-size: 19px; font-weight: 800; color: var(--ivory); line-height: 1.3; }
+  .info-en { font-size: 11px; color: var(--muted); direction: ltr; text-align: right; margin: 2px 0 8px; }
+  .info-fn { font-size: 13px; line-height: 1.85; }
+  .info ul { margin: 8px 0 0; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+  .info p { font-size: 12.8px; line-height: 1.85; margin-top: 8px; }
+  .info b { color: var(--ivory); }
+  .law-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(201,162,39,0.09); border: 1px dashed rgba(201,162,39,0.4);
+  }
+  .law-title { font-size: 12px; font-weight: 700; color: var(--brass); margin-bottom: 6px; }
+  .law-row { display: flex; gap: 8px; align-items: center; font-size: 12.5px; line-height: 1.7; margin-top: 4px; }
+  .law-row .dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+  .parts { flex: 1 1 0; min-height: 120px; overflow-y: auto; }
+  .parts ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .parts li button {
+    width: 100%; text-align: right; border-radius: 10px;
+    background: transparent; border-color: transparent;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px;
+  }
+  .parts li button:hover, .parts li button.active { background: rgba(201,162,39,0.14); border-color: rgba(201,162,39,0.35); }
+  .parts li small { color: var(--muted); font-size: 12px; }
+  .parts .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; }
+
+  .hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: var(--muted); line-height: 1.7; text-align: center;
+    background: rgba(31,37,41,0.75); padding: 8px 14px; border-radius: 12px;
+    border: 1px solid var(--line); white-space: nowrap; z-index: 15; backdrop-filter: blur(8px);
+  }
+
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 15px; z-index: 200; background: var(--bg); }
+  #loading .spinner { width: 32px; height: 32px; margin: 0 auto 14px; border: 2px solid rgba(201,162,39,0.2); border-top-color: var(--brass); border-radius: 50%; animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tabs { display: none; }
+
+  @media (max-width: 900px) { .hint { display: none; } .title p { display: none; } .school { display: none; } }
+  @media (max-width: 720px) {
+    header { flex-direction: column; top: 64px; right: 12px; left: 12px; gap: 10px; padding-right: 0; }
+    .works-menu-wrapper { top: 12px; right: 12px; }
+    .works-btn-label { display: none; }
+    .works-btn { padding: 9px; }
+    .works-menu { min-width: 260px; }
+    .title h1 { font-size: 20px; }
+    .actions button { padding: 8px 14px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; position: fixed;
+      right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; padding: 4px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; z-index: 20;
+    }
+    .tabs button { min-height: 44px; padding: 8px 4px; font-size: 14px; border: 0; border-radius: 10px; background: transparent; }
+    .tabs button[aria-selected="true"] { background: rgba(201,162,39,0.18); color: var(--brass); }
+    .control-panel, .side {
+      top: auto; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom));
+      left: 12px; width: auto; max-height: 44dvh; overflow-y: auto; overscroll-behavior: contain;
+    }
+    .info { max-height: none; flex: 1 1 auto; overflow-y: auto; }
+    .parts { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .panel { background: var(--panel-solid); }
+    body[data-tab="stage"] .side,
+    body[data-tab="info"] .control-panel,
+    body[data-tab="parts"] .control-panel,
+    body[data-tab="info"] .parts,
+    body[data-tab="parts"] #info { display: none; }
+    .parts li small { display: none; }
+    .parts li button { min-height: 44px; }
+  }
+</style>
+</head>
+<body data-tab="stage">
+
+  <div id="loading"><div><div class="spinner"></div><div>جارٍ تجهيز اليد اليمنى…</div></div></div>
+
+  <div id="stage" role="img" aria-label="يد يمنى واقعية بأصابع متعامدة توضح قاعدة الكف اليمنى"></div>
+
+  <div class="works-menu-wrapper">
+    <button id="worksMenuBtn" class="works-btn" aria-haspopup="true" aria-expanded="false">
+      <span class="works-btn-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </span>
+      <span class="works-btn-label">الأعمال</span>
+      <svg class="works-btn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+    <div id="worksMenu" class="works-menu" role="menu" aria-label="الأعمال" hidden>
+      <div class="works-menu-header">الأعمال</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title">
+      <h1 id="workshopTitle">ورشة قاعدة الكف اليمنى</h1>
+      <p id="workshopSubtitle">يد يمنى مجسّمة بأصابع متعامدة. بدّل بين وضع المولّد ووضع المحرك، وأدر المشهد لترى اتجاهات الأصابع الثلاثة بوضوح.</p>
+    </div>
+    <p class="school">
+      <strong>إعدادية العامرية المهنية</strong><br />
+      المشرفة: ست بيداء<br />
+      <span class="meta">تم برمجة هذا الموقع من ثالث اتصالات -أ- 2026-2027</span>
+    </p>
+    <div class="actions">
+      <button id="resetBtn" type="button">إعادة الزاوية</button>
+      <button id="sound" type="button" aria-pressed="true">الصوت: تشغيل</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="لوحات الورشة">
+    <button type="button" role="tab" data-tab="stage" aria-selected="true">اليد</button>
+    <button type="button" role="tab" data-tab="info" aria-selected="false">الشرح</button>
+    <button type="button" role="tab" data-tab="parts" aria-selected="false">الأصابع</button>
+  </nav>
+
+  <section class="panel control-panel" aria-label="لوحة التحكم">
+    <h2>الوضع</h2>
+    <div class="seg" id="modeSeg">
+      <button type="button" data-mode="generator" class="active" aria-pressed="true">مولّد</button>
+      <button type="button" data-mode="motor" aria-pressed="false">محرك</button>
+    </div>
+
+    <div class="legend-box" id="legendBox"></div>
+
+    <div class="tools">
+      <button id="spinBtn" type="button" aria-pressed="false">دوران تلقائي</button>
+      <button id="flipBtn" type="button">قلب اليد</button>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <div class="side">
+    <section id="info" class="panel info" aria-live="polite"></section>
+    <aside class="panel parts" aria-label="قائمة الأصابع">
+      <h2>أصابع اليد</h2>
+      <ul id="partList"></ul>
+    </aside>
+  </div>
+
+  <div class="hint">
+    اسحب بالماوس لتدوير المشهد · اضغط على أي إصبع لعرض شرحه
+  </div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const clamp = THREE.MathUtils.clamp;
+const mobileQuery = window.matchMedia('(max-width: 720px)');
+const isWeak = (navigator.hardwareConcurrency || 8) <= 4 || mobileQuery.matches;
+
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+const infoEl = document.getElementById('info');
+const partList = document.getElementById('partList');
+const legendBox = document.getElementById('legendBox');
+
+// ---------- Renderer / Scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isWeak ? 1.25 : 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1f2529');
+scene.fog = new THREE.Fog('#1f2529', 20, 42);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.5, 1.3, 0.3);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.maxPolarAngle = Math.PI * 0.55;
+
+const HOME_OFFSET = new THREE.Vector3(2.6, 2.8, 3.6);
+let zoom = 0;
+const header = document.querySelector('header');
+const TABS_GAP = 72;
+
+function visibleSheetHeight() {
+  if (!mobileQuery.matches) return 0;
+  const pane = [...document.querySelectorAll('.control-panel, .side')]
+    .find(node => getComputedStyle(node).display !== 'none');
+  return pane ? pane.offsetHeight + TABS_GAP : 0;
+}
+function applyViewOffset() {
+  if (!mobileQuery.matches) { camera.clearViewOffset(); return; }
+  const w = window.innerWidth, h = window.innerHeight;
+  const shift = (visibleSheetHeight() - header.offsetHeight) / 2;
+  camera.setViewOffset(w, h, 0, shift, w, h);
+}
+function fitCamera() {
+  const aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = aspect;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const nextZoom = clamp(1.0 / aspect, 1, 2.2);
+  if (nextZoom !== zoom) {
+    zoom = nextZoom;
+    camera.position.copy(controls.target).addScaledVector(HOME_OFFSET, zoom);
+    controls.minDistance = 3.5 * zoom;
+    controls.maxDistance = 16 * zoom;
+  }
+  applyViewOffset();
+}
+
+// ---------- Lights (studio look) ----------
+scene.add(new THREE.HemisphereLight('#f4ead8', '#2a2420', 0.55));
+
+const keyLight = new THREE.DirectionalLight('#fff0d8', 2.5);
+keyLight.position.set(-3, 7, 4);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(isWeak ? 1024 : 2048, isWeak ? 1024 : 2048);
+keyLight.shadow.camera.left = -5; keyLight.shadow.camera.right = 5;
+keyLight.shadow.camera.top = 5; keyLight.shadow.camera.bottom = -5;
+keyLight.shadow.camera.near = 0.5; keyLight.shadow.camera.far = 20;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.radius = 6;
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight('#9fb8d8', 0.7);
+fillLight.position.set(4, 3, -4);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight('#ffd4a0', 0.9);
+rimLight.position.set(1, 3, -6);
+scene.add(rimLight);
+
+const warmPoint = new THREE.PointLight('#ffb884', 0.8, 6, 2);
+warmPoint.position.set(-1.5, 2.5, 2);
+scene.add(warmPoint);
+
+// ---------- Floor / subtle stage ----------
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.MeshStandardMaterial({ color: '#181c20', roughness: 0.95, metalness: 0.0 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.4;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const stageDisk = new THREE.Mesh(
+  new THREE.CircleGeometry(1.4, 48),
+  new THREE.MeshStandardMaterial({ color: '#252a30', roughness: 0.85, metalness: 0.05 })
+);
+stageDisk.rotation.x = -Math.PI / 2;
+stageDisk.position.y = -0.39;
+stageDisk.receiveShadow = true;
+scene.add(stageDisk);
+
+// ---------- Dust ----------
+const dustCount = mobileQuery.matches ? 60 : 140;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+const dustSeed = new Float32Array(dustCount);
+const DUST_BOX = { x: 11, y: 5, z: 8, yOff: 0.4 };
+for (let i = 0; i < dustCount; i++) {
+  dustPos[i * 3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+  dustPos[i * 3 + 1] = Math.random() * DUST_BOX.y + DUST_BOX.yOff;
+  dustPos[i * 3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+  dustSeed[i]        = Math.random() * Math.PI * 2;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMap = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,246,224,1)');
+  grad.addColorStop(0.4, 'rgba(255,240,210,0.55)');
+  grad.addColorStop(1, 'rgba(255,240,210,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  size: 0.09, map: dustMap, color: '#fff4d9', transparent: true,
+  opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+scene.add(dust);
+const dustAttrib = dustGeo.getAttribute('position');
+function updateDust(dt, now) {
+  for (let i = 0; i < dustCount; i++) {
+    const i3 = i * 3;
+    const seed = dustSeed[i];
+    dustPos[i3]     += Math.sin(now * 0.0008 + seed) * dt * 0.18;
+    dustPos[i3 + 1] += dt * (0.06 + 0.09 * Math.sin(now * 0.0006 + seed * 1.7));
+    dustPos[i3 + 2] += Math.cos(now * 0.0007 + seed * 2.1) * dt * 0.15;
+    if (dustPos[i3 + 1] > DUST_BOX.y + DUST_BOX.yOff) {
+      dustPos[i3 + 1] = DUST_BOX.yOff;
+      dustPos[i3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+      dustPos[i3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+    }
+    if (Math.abs(dustPos[i3])     > DUST_BOX.x / 2) dustPos[i3]     *= -0.98;
+    if (Math.abs(dustPos[i3 + 2]) > DUST_BOX.z / 2) dustPos[i3 + 2] *= -0.98;
+  }
+  dustAttrib.needsUpdate = true;
+}
+
+// ---------- Skin textures (realistic) ----------
+function makeSkinMap() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  // base warm skin
+  const base = g.createLinearGradient(0, 0, 512, 512);
+  base.addColorStop(0, '#e8b891');
+  base.addColorStop(1, '#d9a274');
+  g.fillStyle = base;
+  g.fillRect(0, 0, 512, 512);
+  // subtle color mottling
+  for (let i = 0; i < 3000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const r = 3 + Math.random() * 22;
+    const warm = Math.random() > 0.5;
+    g.fillStyle = warm
+      ? `rgba(232,168,124,${0.04 + Math.random() * 0.08})`
+      : `rgba(200,132,92,${0.03 + Math.random() * 0.07})`;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  // subtle veins
+  for (let i = 0; i < 5; i++) {
+    g.strokeStyle = `rgba(90, 120, 150, 0.06)`;
+    g.lineWidth = 1 + Math.random() * 2;
+    g.beginPath();
+    let x = Math.random() * 512, y = Math.random() * 512;
+    g.moveTo(x, y);
+    for (let j = 0; j < 8; j++) {
+      x += (Math.random() - 0.5) * 60;
+      y += (Math.random() - 0.5) * 60;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  // pores
+  for (let i = 0; i < 12000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    g.fillStyle = `rgba(80,45,20,${0.02 + Math.random() * 0.06})`;
+    g.beginPath();
+    g.arc(x, y, 0.4 + Math.random() * 1.1, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+function makeSkinBump() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const v = Math.floor(100 + Math.random() * 60);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.beginPath();
+    g.arc(x, y, 0.8 + Math.random() * 2, 0, Math.PI * 2);
+    g.fill();
+  }
+  // deeper wrinkles / creases
+  for (let i = 0; i < 120; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const len = 5 + Math.random() * 22;
+    const angle = Math.random() * Math.PI * 2;
+    g.strokeStyle = 'rgba(40,40,40,0.35)';
+    g.lineWidth = 0.8 + Math.random() * 1.5;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+function makeSkinRough() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.fillStyle = '#a0a0a0';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4000; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const v = Math.floor(140 + Math.random() * 60);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    g.beginPath();
+    g.arc(x, y, 5 + Math.random() * 25, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+const skinMap = makeSkinMap();
+const skinBump = makeSkinBump();
+const skinRough = makeSkinRough();
+
+// ---------- Materials ----------
+const skinMat = new THREE.MeshPhysicalMaterial({
+  map: skinMap,
+  bumpMap: skinBump,
+  bumpScale: 0.012,
+  roughnessMap: skinRough,
+  roughness: 0.62,
+  color: '#f2c7a0',
+  clearcoat: 0.06,
+  clearcoatRoughness: 0.5,
+  sheen: 1,
+  sheenColor: '#ffd6b8',
+  sheenRoughness: 0.5,
+  emissive: '#2a0e06',
+  emissiveIntensity: 0.09
+});
+
+const skinMatJoint = skinMat.clone();
+skinMatJoint.color.multiplyScalar(0.9);
+skinMatJoint.roughness = 0.7;
+skinMatJoint.emissiveIntensity = 0.06;
+
+const skinMatTip = skinMat.clone();
+skinMatTip.color.set('#f4b890');
+skinMatTip.roughness = 0.55;
+skinMatTip.emissive.set('#3a140a');
+skinMatTip.emissiveIntensity = 0.14;
+
+const nailMat = new THREE.MeshPhysicalMaterial({
+  color: '#f6e0cc',
+  roughness: 0.16,
+  clearcoat: 1,
+  clearcoatRoughness: 0.07,
+  sheen: 0.4,
+  sheenColor: '#ffe8d5',
+  sheenRoughness: 0.25,
+  emissive: '#2a140a',
+  emissiveIntensity: 0.05
+});
+
+// ---------- Finger builder ----------
+function buildFinger(segments) {
+  const root = new THREE.Group();
+  let parent = root;
+  let parentLen = 0;
+  for (let i = 0; i < segments.length; i++) {
+    const s = segments[i];
+    const seg = new THREE.Group();
+    seg.position.y = parentLen;
+    if (s.curl) {
+      const axis = s.curlAxis || 'x';
+      seg.rotation[axis] = s.curl;
+    }
+    parent.add(seg);
+    
+    // Capsule
+    const capLen = Math.max(0.001, s.len - s.r * 1.7);
+    const capsule = new THREE.Mesh(
+      new THREE.CapsuleGeometry(s.r, capLen, 6, 18),
+      skinMat
+    );
+    capsule.position.y = s.len / 2;
+    capsule.castShadow = true;
+    capsule.receiveShadow = true;
+    seg.add(capsule);
+    
+    // Joint sphere at base (except first)
+    if (i > 0) {
+      const joint = new THREE.Mesh(
+        new THREE.SphereGeometry(s.r * 1.04, 16, 12),
+        skinMatJoint
+      );
+      joint.castShadow = true;
+      seg.add(joint);
+    }
+    // Knuckle (first segment base)
+    if (i === 0) {
+      const knuckle = new THREE.Mesh(
+        new THREE.SphereGeometry(s.r * 1.08, 16, 12),
+        skinMatJoint
+      );
+      knuckle.castShadow = true;
+      seg.add(knuckle);
+    }
+    // Fingertip pad
+    if (i === segments.length - 1) {
+      const pad = new THREE.Mesh(
+        new THREE.SphereGeometry(s.r * 0.92, 16, 12),
+        skinMatTip
+      );
+      pad.position.y = s.len * 0.88;
+      pad.scale.set(1, 0.85, 1);
+      pad.castShadow = true;
+      seg.add(pad);
+      
+      // subtle nail (dorsal side, +Z local)
+      const nail = new THREE.Mesh(
+        new RoundedBoxGeometry(s.r * 1.05, s.len * 0.42, s.r * 0.22, 2, 0.006),
+        nailMat
+      );
+      nail.position.set(0, s.len * 0.82, s.r * 0.82);
+      seg.add(nail);
+    }
+    
+    parent = seg;
+    parentLen = s.len;
+  }
+  return root;
+}
+
+function attachFinger(parent, basePos, direction, segments, fingerId) {
+  const finger = buildFinger(segments);
+  finger.position.copy(basePos);
+  const dir = direction.clone().normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  finger.quaternion.copy(q);
+  finger.userData.fingerId = fingerId;
+  finger.traverse(o => { o.userData.fingerId = fingerId; });
+  parent.add(finger);
+  return finger;
+}
+
+// ---------- Hand ----------
+const handGroup = new THREE.Group();
+scene.add(handGroup);
+handGroup.position.set(0, 0, 0);
+
+const palmGroup = new THREE.Group();
+palmGroup.position.set(0, 1.05, 0);
+handGroup.add(palmGroup);
+
+// Main palm (thin slab: X thin, Y tall, Z wide)
+const palmMain = new THREE.Mesh(
+  new RoundedBoxGeometry(0.16, 0.55, 0.62, 4, 0.07),
+  skinMat
+);
+palmMain.position.set(0, 0, 0);
+palmMain.castShadow = true;
+palmMain.receiveShadow = true;
+palmGroup.add(palmMain);
+
+// Wrist extension
+const wrist = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.14, 0.17, 0.28, 24),
+  skinMat
+);
+wrist.position.set(0, -0.42, 0);
+wrist.castShadow = true;
+wrist.receiveShadow = true;
+palmGroup.add(wrist);
+
+// Forearm stub (fades into background)
+const forearm = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.17, 0.2, 0.4, 24),
+  skinMat
+);
+forearm.position.set(0, -0.75, 0);
+forearm.castShadow = true;
+palmGroup.add(forearm);
+
+// Thenar eminence (thumb base bulge)
+const thenar = new THREE.Mesh(
+  new THREE.SphereGeometry(0.13, 20, 14),
+  skinMat
+);
+thenar.scale.set(1, 1.4, 1.1);
+thenar.position.set(0.02, 0.12, 0.22);
+thenar.castShadow = true;
+palmGroup.add(thenar);
+
+// Hypothenar (pinky side bulge)
+const hypothenar = new THREE.Mesh(
+  new THREE.SphereGeometry(0.11, 20, 14),
+  skinMat
+);
+hypothenar.scale.set(1, 1.5, 0.85);
+hypothenar.position.set(0.02, 0.08, -0.24);
+hypothenar.castShadow = true;
+palmGroup.add(hypothenar);
+
+// Knuckle bumps along top edge
+const knuckleZs = [0.16, 0.06, -0.05, -0.17];
+knuckleZs.forEach((z, i) => {
+  const knuckle = new THREE.Mesh(
+    new THREE.SphereGeometry(0.062, 16, 12),
+    skinMatJoint
+  );
+  knuckle.scale.set(0.9, 0.65, 1);
+  knuckle.position.set(0.03, 0.275, z);
+  knuckle.castShadow = true;
+  palmGroup.add(knuckle);
+});
+
+// ---------- Fingers ----------
+const fingers = {};
+
+// Thumb - up (+Y), slightly +Z, slight +X
+fingers.thumb = attachFinger(
+  palmGroup,
+  new THREE.Vector3(0.06, 0.22, 0.24),
+  new THREE.Vector3(0.18, 1, 0.28),
+  [
+    { len: 0.21, r: 0.072, curl: 0.14, curlAxis: 'x' },
+    { len: 0.16, r: 0.062, curl: 0.1, curlAxis: 'x' }
+  ],
+  'thumb'
+);
+
+// Index - forward (+Z)
+fingers.index = attachFinger(
+  palmGroup,
+  new THREE.Vector3(0.05, 0.26, 0.17),
+  new THREE.Vector3(0, 0.05, 1),
+  [
+    { len: 0.22, r: 0.062, curl: 0.04, curlAxis: 'x' },
+    { len: 0.18, r: 0.055, curl: 0.04, curlAxis: 'x' },
+    { len: 0.14, r: 0.048, curl: 0.08, curlAxis: 'x' }
+  ],
+  'index'
+);
+
+// Middle - right (+X) - extends from back of palm at knuckle
+fingers.middle = attachFinger(
+  palmGroup,
+  new THREE.Vector3(0.07, 0.26, 0.02),
+  new THREE.Vector3(1, 0.06, 0),
+  [
+    { len: 0.22, r: 0.062, curl: 0.04, curlAxis: 'x' },
+    { len: 0.18, r: 0.055, curl: 0.04, curlAxis: 'x' },
+    { len: 0.14, r: 0.048, curl: 0.08, curlAxis: 'x' }
+  ],
+  'middle'
+);
+
+// Ring - curled into palm (-X)
+attachFinger(
+  palmGroup,
+  new THREE.Vector3(0.03, 0.25, -0.14),
+  new THREE.Vector3(0, 1, 0),
+  [
+    { len: 0.2, r: 0.055, curl: 0.9, curlAxis: 'z' },
+    { len: 0.16, r: 0.049, curl: 1.1, curlAxis: 'z' },
+    { len: 0.13, r: 0.044, curl: 0.85, curlAxis: 'z' }
+  ],
+  'ring'
+);
+
+// Pinky - curled into palm (-X)
+attachFinger(
+  palmGroup,
+  new THREE.Vector3(0.03, 0.22, -0.25),
+  new THREE.Vector3(0, 1, 0),
+  [
+    { len: 0.17, r: 0.05, curl: 1.0, curlAxis: 'z' },
+    { len: 0.13, r: 0.044, curl: 1.2, curlAxis: 'z' },
+    { len: 0.11, r: 0.04, curl: 0.9, curlAxis: 'z' }
+  ],
+  'pinky'
+);
+
+// ---------- Vector arrows (glowing) ----------
+const arrowMatGreen = new THREE.MeshStandardMaterial({
+  color: '#6fd98a', emissive: '#6fd98a', emissiveIntensity: 0.9,
+  metalness: 0.5, roughness: 0.3
+});
+const arrowMatBlue = new THREE.MeshStandardMaterial({
+  color: '#3fa9e0', emissive: '#3fa9e0', emissiveIntensity: 0.9,
+  metalness: 0.5, roughness: 0.3
+});
+const arrowMatRed = new THREE.MeshStandardMaterial({
+  color: '#e05a4a', emissive: '#e05a4a', emissiveIntensity: 0.9,
+  metalness: 0.5, roughness: 0.3
+});
+
+function makeVectorArrow(mat, length = 0.8) {
+  const g = new THREE.Group();
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, length * 0.75, 16),
+    mat
+  );
+  shaft.position.y = length * 0.375;
+  shaft.castShadow = true;
+  g.add(shaft);
+  const head = new THREE.Mesh(
+    new THREE.ConeGeometry(0.09, length * 0.28, 20),
+    mat
+  );
+  head.position.y = length * 0.75 + length * 0.14;
+  head.castShadow = true;
+  g.add(head);
+  // subtle glow halo
+  const halo = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.08, length * 0.75, 12),
+    new THREE.MeshBasicMaterial({
+      color: mat.color, transparent: true, opacity: 0.18,
+      depthWrite: false, blending: THREE.AdditiveBlending
+    })
+  );
+  halo.position.y = length * 0.375;
+  g.add(halo);
+  g.userData.shaft = shaft;
+  g.userData.head = head;
+  g.userData.halo = halo;
+  return g;
+}
+
+// Finger world tips (computed after building)
+handGroup.updateMatrixWorld(true);
+function getFingerTip(fingerGroup) {
+  // Traverse to find last segment's end
+  let lastSeg = fingerGroup;
+  while (lastSeg.children.length > 0) {
+    const groups = lastSeg.children.filter(c => c.isGroup && !c.userData.noFollow);
+    if (groups.length === 0) break;
+    lastSeg = groups[groups.length - 1];
+  }
+  return new THREE.Vector3(0, 0.05, 0).applyMatrix4(lastSeg.matrixWorld);
+}
+
+// We'll compute tip positions after full build using a helper that finds the deepest group
+function findDeepestLocalEnd(fingerGroup) {
+  // Returns world position of the last segment's tip
+  let target = fingerGroup;
+  // Traverse all groups, find the deepest chain end
+  function walk(g, depth) {
+    let best = { node: g, depth };
+    for (const c of g.children) {
+      if (c.isGroup) {
+        const r = walk(c, depth + 1);
+        if (r.depth > best.depth) best = r;
+      }
+    }
+    return best;
+  }
+  const deepest = walk(fingerGroup, 0);
+  // The deepest group is the last segment; its base at local (0,0,0) and length is the capsule length
+  // Simpler: find the deepest capsule and get its tip
+  let capsuleEnd = null;
+  fingerGroup.traverse(o => {
+    if (o.isMesh && o.geometry && o.geometry.type === 'CapsuleGeometry') {
+      const len = o.geometry.parameters.length;
+      const r = o.geometry.parameters.radius;
+      const tipLocal = new THREE.Vector3(0, len / 2 + r, 0);
+      const world = tipLocal.clone().applyMatrix4(o.matrixWorld);
+      if (!capsuleEnd || world.distanceTo(capsuleEnd) > 0.01) {
+        // Track the farthest from finger base
+      }
+      capsuleEnd = world;
+    }
+  });
+  return capsuleEnd;
+}
+
+// Actually compute proper tips by walking segments
+function computeFingerTip(fingerGroup) {
+  // Traverse and find the deepest mesh at the tip
+  let tipWorld = new THREE.Vector3();
+  let maxDist = 0;
+  const baseWorld = new THREE.Vector3().setFromMatrixPosition(fingerGroup.matrixWorld);
+  fingerGroup.traverse(o => {
+    if (o.isMesh && o.geometry && o.geometry.type === 'CapsuleGeometry') {
+      const p = o.geometry.parameters;
+      const tip = new THREE.Vector3(0, p.length / 2 + p.radius, 0).applyMatrix4(o.matrixWorld);
+      const d = tip.distanceTo(baseWorld);
+      if (d > maxDist) {
+        maxDist = d;
+        tipWorld = tip;
+      }
+    }
+  });
+  return tipWorld;
+}
+
+handGroup.updateMatrixWorld(true);
+const tipThumb = computeFingerTip(fingers.thumb);
+const tipIndex = computeFingerTip(fingers.index);
+const tipMiddle = computeFingerTip(fingers.middle);
+
+// Direction vectors
+const dirThumb = tipThumb.clone().sub(new THREE.Vector3().setFromMatrixPosition(fingers.thumb.matrixWorld)).normalize();
+const dirIndex = tipIndex.clone().sub(new THREE.Vector3().setFromMatrixPosition(fingers.index.matrixWorld)).normalize();
+const dirMiddle = tipMiddle.clone().sub(new THREE.Vector3().setFromMatrixPosition(fingers.middle.matrixWorld)).normalize();
+
+// Arrows at fingertips
+const arrowThumb = makeVectorArrow(arrowMatGreen, 0.85);
+arrowThumb.position.copy(tipThumb).add(dirThumb.clone().multiplyScalar(0.05));
+arrowThumb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirThumb);
+handGroup.add(arrowThumb);
+
+const arrowIndex = makeVectorArrow(arrowMatBlue, 0.85);
+arrowIndex.position.copy(tipIndex).add(dirIndex.clone().multiplyScalar(0.05));
+arrowIndex.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirIndex);
+handGroup.add(arrowIndex);
+
+const arrowMiddle = makeVectorArrow(arrowMatRed, 0.85);
+arrowMiddle.position.copy(tipMiddle).add(dirMiddle.clone().multiplyScalar(0.05));
+arrowMiddle.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirMiddle);
+handGroup.add(arrowMiddle);
+
+// ---------- Label sprites ----------
+function makeLabelSprite(text, color) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 192;
+  const g = c.getContext('2d');
+  g.font = 'bold 92px Tajawal, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.strokeStyle = 'rgba(0,0,0,0.95)';
+  g.lineWidth = 18;
+  g.lineJoin = 'round';
+  g.strokeText(text, 256, 100);
+  g.fillStyle = color;
+  g.fillText(text, 256, 100);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const mat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(1.5, 0.56, 1);
+  s.raycast = () => {};
+  s.renderOrder = 10;
+  return s;
+}
+
+// Position labels at arrow tips + a bit beyond
+const labelPosThumb = tipThumb.clone().add(dirThumb.clone().multiplyScalar(1.05));
+const labelPosIndex = tipIndex.clone().add(dirIndex.clone().multiplyScalar(1.05));
+const labelPosMiddle = tipMiddle.clone().add(dirMiddle.clone().multiplyScalar(1.05));
+
+const labelThumb = makeLabelSprite('الحركة', '#6fd98a');
+labelThumb.position.copy(labelPosThumb);
+handGroup.add(labelThumb);
+
+const labelIndexGen = makeLabelSprite('الفيض', '#3fa9e0');
+labelIndexGen.position.copy(labelPosIndex);
+handGroup.add(labelIndexGen);
+
+const labelIndexMotor = makeLabelSprite('التيار', '#e05a4a');
+labelIndexMotor.position.copy(labelPosIndex);
+labelIndexMotor.visible = false;
+handGroup.add(labelIndexMotor);
+
+const labelMiddleGen = makeLabelSprite('التيار المحتث', '#e05a4a');
+labelMiddleGen.position.copy(labelPosMiddle);
+handGroup.add(labelMiddleGen);
+
+const labelMiddleMotor = makeLabelSprite('المجال', '#3fa9e0');
+labelMiddleMotor.position.copy(labelPosMiddle);
+labelMiddleMotor.visible = false;
+handGroup.add(labelMiddleMotor);
+
+// ---------- Pointer picking ----------
+const handPickables = [];
+handGroup.traverse(o => { if (o.isMesh) handPickables.push(o); });
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+function setPointer(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+  pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+}
+renderer.domElement.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  setPointer(e);
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(handPickables, false);
+  if (hits.length) {
+    let obj = hits[0].object;
+    while (obj) {
+      if (obj.userData && obj.userData.fingerId) {
+        const id = obj.userData.fingerId;
+        if (id === 'thumb' || id === 'index' || id === 'middle') {
+          selectPart(id);
+          playClick();
+        }
+        break;
+      }
+      obj = obj.parent;
+    }
+  }
+});
+
+// ---------- State ----------
+const state = {
+  mode: 'generator',
+  autoRotate: false,
+  flipped: false,
+  selectedFinger: null
+};
+
+// ---------- Finger metadata ----------
+const FINGER_DEFS = {
+  thumb: {
+    name: 'الإبهام', en: 'Thumb', color: '#6fd98a',
+    role: { generator: 'الحركة', motor: 'الحركة / القوة' },
+    fn: {
+      generator: 'في المولّد: يشير الإبهام دائمًا إلى اتجاه حركة الموصل داخل المجال المغناطيسي. وهو نفس اتجاه القوة الدافعة المحرّكة للموصل.',
+      motor: 'في المحرك: يشير الإبهام إلى اتجاه الحركة (أو الدوران) الناتجة عن القوة المغناطيسية المؤثرة على الموصل الحامل للتيار.'
+    },
+    list: ['أخضر في الوضعين.', 'يشير إلى أعلى في الشكل الافتراضي.', 'يمثّل الحركة أو القوة.']
+  },
+  index: {
+    name: 'السبابة', en: 'Index Finger', color: '#3fa9e0',
+    role: { generator: 'الفيض المغناطيسي', motor: 'التيار الكهربائي' },
+    fn: {
+      generator: 'في المولّد: تشير السبابة إلى اتجاه الفيض المغناطيسي، أي من القطب الشمالي N إلى القطب الجنوبي S.',
+      motor: 'في المحرك: تشير السبابة إلى اتجاه التيار الكهربائي المار في الموصل (من + إلى − عبر الدائرة الخارجية).'
+    },
+    list: ['أزرق في المولّد (فيض).', 'أحمر في المحرك (تيار).', 'تكون عمودية على الإبهام والوسطى.']
+  },
+  middle: {
+    name: 'الوسطى', en: 'Middle Finger', color: '#e05a4a',
+    role: { generator: 'التيار المحتث', motor: 'المجال المغناطيسي' },
+    fn: {
+      generator: 'في المولّد: تشير الوسطى إلى اتجاه التيار المحتث في الموصل. وهو التيار الذي يسري في الدائرة الخارجية نتيجة الحركة في المجال.',
+      motor: 'في المحرك: تشير الوسطى إلى اتجاه المجال المغناطيسي (من القطب N إلى S).'
+    },
+    list: ['أحمر في المولّد (تيار محتث).', 'أزرق في المحرك (مجال).', 'عمودية على السبابة والإبهام.']
+  }
+};
+const PART_ORDER = ['thumb', 'index', 'middle'];
+
+// ---------- Info panel ----------
+const GENERAL_HTML = `
+<div class="info-title">قاعدة الكف اليمنى</div>
+<div class="info-en">Fleming's Right-Hand Rule</div>
+<p class="info-fn">قاعدة عملية لتحديد اتجاه أحد المتغيرات الثلاثة (الحركة، الفيض/المجال، التيار) عندما يكون الاثنان الآخران معلومين. الأصابع الثلاثة (الإبهام، السبابة، الوسطى) تكون متعامدة على بعضها.</p>
+
+<div class="law-box">
+  <div class="law-title">في المولّد (تيار محتث)</div>
+  <div class="law-row"><span class="dot" style="background:#3fa9e0"></span><b>السبابة</b> <span>اتجاه الفيض المغناطيسي (من N إلى S).</span></div>
+  <div class="law-row"><span class="dot" style="background:#e05a4a"></span><b>الوسطى</b> <span>اتجاه التيار المحتث في الموصل.</span></div>
+  <div class="law-row"><span class="dot" style="background:#6fd98a"></span><b>الإبهام</b> <span>اتجاه حركة الموصل.</span></div>
+</div>
+
+<div class="law-box">
+  <div class="law-title">في المحرك (قوة تحريك)</div>
+  <div class="law-row"><span class="dot" style="background:#e05a4a"></span><b>السبابة</b> <span>اتجاه التيار في الموصل.</span></div>
+  <div class="law-row"><span class="dot" style="background:#3fa9e0"></span><b>الوسطى</b> <span>اتجاه المجال المغناطيسي (من N إلى S).</span></div>
+  <div class="law-row"><span class="dot" style="background:#6fd98a"></span><b>الإبهام</b> <span>اتجاه حركة (دوران) الموصل.</span></div>
+</div>
+
+<p><b>ملاحظة:</b> الإبهام يشير دائمًا إلى <b>الحركة</b>. الذي يتبدّل بين الوضعين هو السبابة والوسطى:
+في المولّد السبابة للفيض والوسطى للتيار، وفي المحرك السبابة للتيار والوسطى للمجال.</p>
+
+<p><b>طريقة الاستخدام:</b> مدّ الأصابع الثلاثة متعامدة. وجّه السبابة نحو الفيض (أو التيار) والوسطى نحو التيار (أو المجال)، فيشير الإبهام تلقائيًا إلى اتجاه الحركة.</p>
+
+<details>
+  <summary>لماذا سُمّيت «يمنى»؟</summary>
+  <p>لأن الأصابع الثلاثة في اليد اليمنى تشكّل نظامًا متعامدًا (ثلاثيًا يمينيًا) يتوافق مع العلاقات الاتجاهية الثلاثة في الظاهرة. أما في المحرك فبعض الكتب تستخدم «قاعدة اليد اليسرى» (Fleming's left-hand rule) للتفريق، لكن النتيجة الاتجاهية واحدة، والملزمة تعتمد تسمية «قاعدة الكف اليمنى» للوضعين.</p>
+</details>
+`;
+
+function buildPartList() {
+  partList.innerHTML = '';
+  PART_ORDER.forEach(id => {
+    const p = FINGER_DEFS[id];
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `<span><span class="dot" style="background:${p.color}"></span>${p.name}</span><small>${p.role[state.mode]}</small>`;
+    btn.addEventListener('click', () => {
+      selectPart(id);
+      if (mobileQuery.matches) showTab('info');
+    });
+    li.appendChild(btn);
+    partList.appendChild(li);
+  });
+  highlightPartButtons();
+}
+
+function highlightPartButtons() {
+  partList.querySelectorAll('button').forEach((btn, i) => {
+    btn.classList.toggle('active', PART_ORDER[i] === state.selectedFinger);
+  });
+}
+
+function renderInfo(id) {
+  if (!id) { infoEl.innerHTML = GENERAL_HTML; return; }
+  const p = FINGER_DEFS[id];
+  if (!p) { infoEl.innerHTML = GENERAL_HTML; return; }
+  let html = `
+    <div class="info-title"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${p.color};margin-left:8px;"></span>${p.name}</div>
+    <div class="info-en">${p.en}</div>
+    <p class="info-fn">${p.fn[state.mode]}</p>
+  `;
+  if (p.list && p.list.length) {
+    html += '<ul>' + p.list.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  }
+  html += `<button type="button" id="backInfo" style="margin-top:10px">عرض الشرح العام</button>`;
+  infoEl.innerHTML = html;
+  const back = infoEl.querySelector('#backInfo');
+  if (back) back.addEventListener('click', () => selectPart(null));
+  infoEl.scrollTop = 0;
+}
+
+function selectPart(id) {
+  state.selectedFinger = id;
+  renderInfo(id);
+  highlightPartButtons();
+}
+
+// ---------- Legend ----------
+function updateLegend() {
+  const mode = state.mode;
+  const rows = mode === 'generator'
+    ? [
+        { color: '#3fa9e0', label: 'السبابة', role: 'الفيض المغناطيسي' },
+        { color: '#e05a4a', label: 'الوسطى', role: 'التيار المحتث' },
+        { color: '#6fd98a', label: 'الإبهام', role: 'الحركة' }
+      ]
+    : [
+        { color: '#e05a4a', label: 'السبابة', role: 'التيار' },
+        { color: '#3fa9e0', label: 'الوسطى', role: 'المجال المغناطيسي' },
+        { color: '#6fd98a', label: 'الإبهام', role: 'الحركة / القوة' }
+      ];
+  legendBox.innerHTML = rows.map(r => `
+    <div class="legend-row">
+      <span class="legend-dot" style="background:${r.color}; color:${r.color};"></span>
+      <b>${r.label}</b>
+      <span>→ ${r.role}</span>
+    </div>
+  `).join('');
+}
+
+// ---------- Apply mode ----------
+function applyMode(mode) {
+  state.mode = mode;
+
+  if (mode === 'generator') {
+    arrowMatBlue.color.set('#3fa9e0');
+    arrowMatBlue.emissive.set('#3fa9e0');
+    arrowMatRed.color.set('#e05a4a');
+    arrowMatRed.emissive.set('#e05a4a');
+    labelIndexGen.visible = true;
+    labelIndexMotor.visible = false;
+    labelMiddleGen.visible = true;
+    labelMiddleMotor.visible = false;
+  } else {
+    arrowMatBlue.color.set('#e05a4a');
+    arrowMatBlue.emissive.set('#e05a4a');
+    arrowMatRed.color.set('#3fa9e0');
+    arrowMatRed.emissive.set('#3fa9e0');
+    labelIndexGen.visible = false;
+    labelIndexMotor.visible = true;
+    labelMiddleGen.visible = false;
+    labelMiddleMotor.visible = true;
+  }
+  // update halo colors
+  arrowIndex.userData.halo.material.color.copy(arrowMatBlue.color);
+  arrowMiddle.userData.halo.material.color.copy(arrowMatRed.color);
+
+  document.querySelectorAll('#modeSeg button').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+
+  updateLegend();
+  buildPartList();
+  if (state.selectedFinger) renderInfo(state.selectedFinger);
+
+  setStatus(mode === 'generator'
+    ? 'وضع المولّد: السبابة للفيض، الوسطى للتيار المحتث، الإبهام للحركة.'
+    : 'وضع المحرك: السبابة للتيار، الوسطى للمجال، الإبهام للحركة.');
+}
+
+// ---------- UI ----------
+const modeButtons = [...document.querySelectorAll('#modeSeg button')];
+const tabButtons = [...document.querySelectorAll('.tabs [data-tab]')];
+const resetBtn = document.getElementById('resetBtn');
+const spinBtn = document.getElementById('spinBtn');
+const flipBtn = document.getElementById('flipBtn');
+const soundBtn = document.getElementById('sound');
+
+function showTab(name) {
+  document.body.dataset.tab = name;
+  tabButtons.forEach(btn => {
+    const sel = btn.dataset.tab === name;
+    btn.setAttribute('aria-selected', String(sel));
+    btn.tabIndex = sel ? 0 : -1;
+  });
+  requestAnimationFrame(applyViewOffset);
+}
+tabButtons.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+
+modeButtons.forEach(btn => btn.addEventListener('click', () => applyMode(btn.dataset.mode)));
+
+resetBtn.addEventListener('click', () => {
+  camera.position.copy(controls.target).addScaledVector(HOME_OFFSET, zoom);
+  controls.update();
+  handGroup.rotation.set(0, 0, 0);
+  state.flipped = false;
+  setStatus('أُعيدت الزاوية إلى الوضع الافتراضي.');
+});
+
+spinBtn.addEventListener('click', () => {
+  state.autoRotate = !state.autoRotate;
+  spinBtn.textContent = state.autoRotate ? 'إيقاف الدوران' : 'دوران تلقائي';
+  spinBtn.setAttribute('aria-pressed', String(state.autoRotate));
+  controls.autoRotate = state.autoRotate;
+  controls.autoRotateSpeed = 1.6;
+});
+
+flipBtn.addEventListener('click', () => {
+  state.flipped = !state.flipped;
+  handGroup.userData.targetRotY = state.flipped ? Math.PI : 0;
+});
+
+function setStatus(text) { statusEl.textContent = text; }
+
+// ---------- Sound ----------
+const sound = { ctx: null, master: null, enabled: true };
+function audioContext() {
+  if (!sound.ctx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    sound.ctx = new Ctx();
+    sound.master = sound.ctx.createGain();
+    sound.master.gain.value = 0.5;
+    sound.master.connect(sound.ctx.destination);
+  }
+  if (sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function tone({ freq, duration = 0.12, gain = 0.2, start = 0 }) {
+  const ctx = audioContext();
+  const t0 = ctx.currentTime + start;
+  const osc = ctx.createOscillator();
+  const env = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, t0);
+  env.gain.setValueAtTime(0.0001, t0);
+  env.gain.exponentialRampToValueAtTime(gain, t0 + 0.005);
+  env.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+  osc.connect(env).connect(sound.master);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.02);
+}
+soundBtn.addEventListener('click', e => {
+  sound.enabled = !sound.enabled;
+  e.currentTarget.textContent = sound.enabled ? 'الصوت: تشغيل' : 'الصوت: إيقاف';
+  e.currentTarget.setAttribute('aria-pressed', String(sound.enabled));
+});
+function playClick() { if (sound.enabled) tone({ freq: 880, duration: 0.1, gain: 0.15 }); }
+modeButtons.forEach(btn => btn.addEventListener('click', playClick));
+
+// ---------- Animation ----------
+let lastFrame = performance.now();
+handGroup.userData.targetRotY = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+  lastFrame = now;
+
+  const targetRot = handGroup.userData.targetRotY || 0;
+  handGroup.rotation.y += (targetRot - handGroup.rotation.y) * Math.min(1, dt * 4);
+
+  // subtle label float
+  const float = Math.sin(now * 0.002) * 0.03;
+  labelThumb.position.y = labelPosThumb.y + float;
+  labelIndexGen.position.y = labelPosIndex.y + float * 0.9;
+  labelIndexMotor.position.y = labelPosIndex.y + float * 0.9;
+  labelMiddleGen.position.y = labelPosMiddle.y + float * 1.1;
+  labelMiddleMotor.position.y = labelPosMiddle.y + float * 1.1;
+
+  // selected finger glow pulse
+  if (state.selectedFinger) {
+    const t = 0.6 + 0.4 * Math.sin(now * 0.006);
+    let arrow = null;
+    if (state.selectedFinger === 'thumb') arrow = arrowThumb;
+    else if (state.selectedFinger === 'index') arrow = arrowIndex;
+    else if (state.selectedFinger === 'middle') arrow = arrowMiddle;
+    if (arrow) {
+      arrow.userData.halo.material.opacity = 0.25 + t * 0.35;
+      arrow.scale.setScalar(1 + 0.04 * t);
+    }
+  } else {
+    [arrowThumb, arrowIndex, arrowMiddle].forEach(a => {
+      a.userData.halo.material.opacity = 0.18;
+      a.scale.setScalar(1);
+    });
+  }
+
+  updateDust(dt, now);
+
+  controls.update();
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+
+// ---------- Init ----------
+window.addEventListener('resize', fitCamera);
+if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', fitCamera);
+
+buildPartList();
+renderInfo(null);
+applyMode('generator');
+fitCamera();
+setStatus('اسحب بالماوس لتدوير المشهد. اضغط على أي إصبع لمعرفة دوره. بدّل بين «مولّد» و«محرك» لتغيير الأدوار.');
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

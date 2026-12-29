@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ورشة الحث الذاتي — المفتاح والشرارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #1f2529; --ivory: #ece4d4; --brass: #c9a227; --guide: #6fd98a;
+    --muted: #b4bcb7; --line: rgba(236,228,212,0.12);
+    --panel: rgba(31,37,41,0.88); --panel-solid: rgba(31,37,41,0.96);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+    --neg: #ff8a65; --spark: #ffe08a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body {
+    height: 100%; background: var(--bg); color: var(--ivory);
+    font-family: 'Tajawal', sans-serif; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage canvas { display: block; }
+
+  header {
+    position: fixed; top: 20px; right: 24px; left: 24px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; pointer-events: none; z-index: 20; padding-right: 150px;
+  }
+  .title h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .title p { margin-top: 6px; font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+  .school { font-size: 13px; line-height: 1.8; color: var(--muted); text-align: center; max-width: 380px; pointer-events: none; }
+  .school strong { color: var(--ivory); font-weight: 700; }
+  .school .meta { color: var(--brass); font-size: 12px; }
+
+  .works-menu-wrapper { position: fixed; top: 20px; right: 24px; z-index: 100; pointer-events: auto; }
+  .works-btn {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ivory); background: var(--panel);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 14px 9px 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background .2s, border-color .2s, transform .15s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .works-btn:hover { background: rgba(236,228,212,0.12); border-color: rgba(201,162,39,0.4); }
+  .works-btn:active { transform: scale(0.97); }
+  .works-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .works-btn-icon { display: inline-flex; opacity: 0.85; }
+  .works-btn-chevron { transition: transform .25s; }
+  .works-btn[aria-expanded="true"] .works-btn-chevron { transform: rotate(180deg); }
+  .works-menu {
+    position: absolute; top: calc(100% + 10px); right: 0;
+    min-width: 300px; max-width: 340px;
+    background: var(--panel-solid); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 8px; box-shadow: var(--shadow-lg);
+    animation: dropdownIn .22s cubic-bezier(.2,.9,.3,1.1);
+    transform-origin: top right;
+  }
+  @keyframes dropdownIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .works-menu-header {
+    padding: 8px 12px 10px; font-size: 11px; font-weight: 700;
+    color: var(--brass); letter-spacing: .06em; text-transform: uppercase;
+    border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  }
+  .works-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border-radius: 10px; color: var(--ivory); text-decoration: none;
+    transition: background .15s; cursor: pointer;
+  }
+  .works-item:hover { background: rgba(236,228,212,0.08); }
+  .works-item.current { background: rgba(201,162,39,0.14); border: 1px solid rgba(201,162,39,0.3); padding: 9px 11px; }
+  .works-item.current .works-label { color: var(--brass); }
+  .works-icon {
+    width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center;
+    background: rgba(236,228,212,0.06); border-radius: 9px; font-size: 18px;
+  }
+  .works-item:hover .works-icon { background: rgba(236,228,212,0.12); }
+  .works-item.current .works-icon { background: rgba(201,162,39,0.2); }
+  .works-info { flex: 1; min-width: 0; }
+  .works-label { font-size: 14px; font-weight: 600; color: var(--ivory); }
+  .works-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .works-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px;
+    background: rgba(201,162,39,0.2); color: var(--brass);
+    border-radius: 4px; letter-spacing: .04em;
+  }
+
+  button {
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    color: var(--ivory); background: rgba(236,228,212,0.08);
+    border: 1px solid rgba(236,228,212,0.18);
+    border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    transition: background .2s, border-color .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover { background: rgba(236,228,212,0.16); }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px;
+  }
+  .panel h2 { font-size: 13px; font-weight: 700; color: var(--brass); margin-bottom: 10px; }
+
+  .control-panel {
+    position: fixed; top: 120px; left: 24px; width: 260px;
+    display: flex; flex-direction: column; gap: 10px; z-index: 15;
+    max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .wide { width: 100%; border-radius: 12px; }
+  .status { font-size: 13px; color: var(--muted); line-height: 1.6; min-height: 3.2em; }
+
+  .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .readout-grid > div {
+    background: rgba(236,228,212,0.045); border: 1px solid rgba(236,228,212,0.07);
+    border-radius: 10px; padding: 6px 8px;
+    font-size: 11px; color: var(--muted); line-height: 1.5;
+  }
+  .readout-grid b {
+    display: block; color: var(--ivory); font-size: 14px;
+    font-variant-numeric: tabular-nums; font-weight: 700;
+    direction: ltr; text-align: right; margin-top: 2px;
+  }
+  .sign {
+    text-align: center; font-size: 12.5px; font-weight: 700;
+    padding: 7px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(236,228,212,0.04);
+    color: var(--muted);
+  }
+  .sign.pos { color: var(--guide); border-color: rgba(111,217,138,0.35); background: rgba(111,217,138,0.1); }
+  .sign.neg { color: var(--neg); border-color: rgba(255,138,101,0.35); background: rgba(255,138,101,0.1); }
+  .sign.spark { color: var(--spark); border-color: rgba(255,224,138,0.5); background: rgba(255,224,138,0.14); }
+
+  #graph {
+    width: 100%; height: 110px; display: block;
+    border-radius: 10px; background: rgba(0,0,0,0.18);
+    border: 1px solid var(--line);
+  }
+
+  label.range {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 8px;
+    align-items: center; font-size: 12px; color: var(--muted);
+  }
+  label.range b { color: var(--ivory); font-size: 12.5px; direction: ltr; }
+  label.range input { grid-column: 1 / -1; width: 100%; accent-color: var(--brass); }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .switch-row span { font-size: 12.5px; color: var(--muted); }
+  .toggle {
+    position: relative; width: 54px; height: 30px; border-radius: 999px;
+    background: rgba(236,228,212,0.14); border: 1px solid rgba(236,228,212,0.2);
+    cursor: pointer; transition: background .2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; right: 3px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ivory); transition: transform .2s;
+  }
+  .toggle[aria-pressed="true"] { background: rgba(111,217,138,0.35); }
+  .toggle[aria-pressed="true"]::after { transform: translateX(-24px); }
+
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tools button { padding: 8px 8px; font-size: 12px; border-radius: 12px; }
+
+  .side {
+    position: fixed; top: 120px; right: 24px; bottom: 20px; width: 310px;
+    display: flex; flex-direction: column; gap: 12px; z-index: 15;
+  }
+  .info { flex: 0 1 auto; max-height: 58%; overflow-y: auto; overscroll-behavior: contain; }
+  .info-title { font-size: 19px; font-weight: 800; color: var(--ivory); line-height: 1.3; }
+  .info-en { font-size: 11px; color: var(--muted); direction: ltr; text-align: right; margin: 2px 0 8px; }
+  .info-fn { font-size: 13px; line-height: 1.85; }
+  .info ul { margin: 8px 0 0; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+  .info p { font-size: 12.8px; line-height: 1.85; margin-top: 8px; }
+  .info b { color: var(--ivory); }
+  .law-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(201,162,39,0.09); border: 1px dashed rgba(201,162,39,0.4);
+  }
+  .law-title { font-size: 12px; font-weight: 700; color: var(--brass); margin-bottom: 4px; }
+  .formula {
+    direction: ltr; text-align: center; font-size: 19px; font-weight: 800;
+    font-variant-numeric: tabular-nums; letter-spacing: .3px; padding: 4px 0 2px;
+  }
+  .formula sub { font-size: .68em; }
+  .law-box p { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .calc { display: grid; gap: 8px; margin-top: 10px; }
+  .calc label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .calc input {
+    font-family: inherit; font-size: 14px; padding: 8px 10px;
+    border-radius: 10px; color: var(--ivory);
+    background: rgba(236,228,212,0.06);
+    border: 1px solid rgba(236,228,212,0.2); direction: ltr;
+  }
+  .calc-out {
+    margin-top: 4px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(111,217,138,0.08); border: 1px solid rgba(111,217,138,0.3);
+    font-size: 13px; line-height: 1.8;
+  }
+  .calc-out b { color: var(--guide); font-size: 16px; direction: ltr; display: inline-block; }
+
+  .parts { flex: 1 1 0; min-height: 120px; overflow-y: auto; }
+  .parts ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .parts li button {
+    width: 100%; text-align: right; border-radius: 10px;
+    background: transparent; border-color: transparent;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px;
+  }
+  .parts li button:hover, .parts li button.active {
+    background: rgba(201,162,39,0.14); border-color: rgba(201,162,39,0.35);
+  }
+  .parts li small { color: var(--muted); font-size: 12px; }
+
+  .hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: var(--muted); line-height: 1.7; text-align: center;
+    background: rgba(31,37,41,0.75); padding: 8px 14px; border-radius: 12px;
+    border: 1px solid var(--line); white-space: nowrap; z-index: 15; backdrop-filter: blur(8px);
+  }
+  .hint .legend { color: var(--guide); }
+
+  #tag {
+    position: fixed; left: 0; top: 0; pointer-events: none;
+    transform: translate(-50%, -100%);
+    background: var(--ivory); color: var(--bg);
+    font-size: 13px; font-weight: 700; padding: 4px 10px;
+    border-radius: 999px; opacity: 0; transition: opacity .15s;
+    white-space: nowrap; z-index: 20;
+  }
+  #tag.show { opacity: 1; }
+
+  #loading {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    color: var(--muted); font-size: 15px; z-index: 200; background: var(--bg);
+  }
+  #loading .spinner {
+    width: 32px; height: 32px; margin: 0 auto 14px;
+    border: 2px solid rgba(201,162,39,0.2); border-top-color: var(--brass);
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tabs { display: none; }
+
+  @media (max-width: 900px) { .hint { display: none; } .title p { display: none; } .school { display: none; } }
+  @media (max-width: 720px) {
+    header { flex-direction: column; top: 64px; right: 12px; left: 12px; gap: 10px; padding-right: 0; }
+    .works-menu-wrapper { top: 12px; right: 12px; }
+    .works-btn-label { display: none; }
+    .works-btn { padding: 9px; }
+    .works-menu { min-width: 260px; }
+    .title h1 { font-size: 20px; }
+    .actions button { padding: 8px 14px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 12px; padding: 4px; background: var(--panel);
+      border: 1px solid var(--line); border-radius: 14px; z-index: 20;
+    }
+    .tabs button {
+      min-height: 44px; padding: 8px 4px; font-size: 14px;
+      border: 0; border-radius: 10px; background: transparent;
+    }
+    .tabs button[aria-selected="true"] { background: rgba(201,162,39,0.18); color: var(--brass); }
+    .control-panel, .side {
+      top: auto; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom));
+      left: 12px; width: auto; max-height: 44dvh; overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .info { max-height: none; flex: 1 1 auto; overflow-y: auto; }
+    .parts { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .panel { background: var(--panel-solid); }
+    body[data-tab="stage"] .side,
+    body[data-tab="info"] .control-panel,
+    body[data-tab="parts"] .control-panel,
+    body[data-tab="info"] .parts,
+    body[data-tab="parts"] #info { display: none; }
+    .parts li small { display: none; }
+    .parts li button { min-height: 44px; }
+  }
+</style>
+</head>
+<body data-tab="stage">
+
+  <div id="loading">
+    <div>
+      <div class="spinner"></div>
+      <div>جارٍ تجهيز مختبر الحث الذاتي…</div>
+    </div>
+  </div>
+
+  <div id="stage" role="img" aria-label="مشهد ثلاثي الأبعاد لتجربة الحث الذاتي: ملف وقلب حديدي ومفتاح وبطارية ومقاومة"></div>
+
+  <div class="works-menu-wrapper">
+    <button id="worksMenuBtn" class="works-btn" aria-haspopup="true" aria-expanded="false">
+      <span class="works-btn-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </span>
+      <span class="works-btn-label">الأعمال</span>
+      <svg class="works-btn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+    <div id="worksMenu" class="works-menu" role="menu" aria-label="الأعمال" hidden>
+      <div class="works-menu-header">الأعمال</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title">
+      <h1 id="workshopTitle">ورشة الحث الذاتي — المفتاح والشرارة</h1>
+      <p id="workshopSubtitle">أغلق المفتاح وافتحه وراقب التيار والفيض والقوة الدافعة المحتثة والشرارة في المفتاح، ثم غيّر عدد اللفات والقلب الحديدي.</p>
+    </div>
+    <p class="school">
+      <strong>إعدادية العامرية المهنية</strong><br />
+      المشرفة: ست بيداء<br />
+      <span class="meta">تم برمجة هذا الموقع من ثالث اتصالات -أ- 2026-2027</span>
+    </p>
+    <div class="actions">
+      <button id="resetBtn" type="button">إعادة</button>
+      <button id="sound" type="button" aria-pressed="true">الصوت: تشغيل</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="لوحات الورشة">
+    <button type="button" role="tab" data-tab="stage" aria-selected="true">التجربة</button>
+    <button type="button" role="tab" data-tab="info" aria-selected="false">الشرح</button>
+    <button type="button" role="tab" data-tab="parts" aria-selected="false">القطع</button>
+  </nav>
+
+  <section class="panel control-panel" aria-label="لوحة التحكم والقراءات">
+    <div class="switch-row">
+      <span>المفتاح (غلق/فتح)</span>
+      <div id="switchToggle" class="toggle" role="button" tabindex="0" aria-pressed="false" aria-label="المفتاح"></div>
+    </div>
+
+    <div class="readout-grid">
+      <div>التيار I <b id="curOut">0.00 A</b></div>
+      <div>الفيض Φ <b id="fluxOut">0.0 mWb</b></div>
+      <div>معدل تغير التيار ΔI/Δt <b id="dIOut">0.0 A/s</b></div>
+      <div>القوة الدافعة المحتثة ε <b id="emfOut">+0.00 V</b></div>
+      <div>معامل الحث الذاتي L <b id="lOut">0.40 H</b></div>
+      <div>الطاقة المختزنة <b id="energyOut">0.00 J</b></div>
+    </div>
+
+    <div class="sign" id="signOut">الحالة: الدائرة مفتوحة</div>
+
+    <canvas id="graph" aria-label="رسم بياني حي للتيار والقوة الدافعة المحتثة"></canvas>
+
+    <label class="range">
+      عدد اللفات N <b id="turnsVal">800</b>
+      <input id="turns" type="range" min="200" max="1500" step="50" value="800" />
+    </label>
+
+    <div class="switch-row">
+      <span>القلب الحديدي</span>
+      <div id="coreToggle" class="toggle" role="button" tabindex="0" aria-pressed="true" aria-label="القلب الحديدي"></div>
+    </div>
+
+    <div class="tools">
+      <button id="autoBtn" type="button" aria-pressed="false">فتح/غلق تلقائي</button>
+      <button id="sparkBtn" type="button">إظهار الشرارة</button>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <div class="side">
+    <section id="info" class="panel info" aria-live="polite"></section>
+    <aside class="panel parts" aria-label="قائمة أجزاء الدائرة">
+      <h2>أجزاء الدائرة</h2>
+      <ul id="partList"></ul>
+    </aside>
+  </div>
+
+  <div class="hint">
+    اضغط المفتاح · <span class="legend">الأخضر</span> موجة القوة الدافعة المحتثة · <span style="color:var(--spark)">الأصفر</span> لحظة الشرارة
+  </div>
+  <div id="tag"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const clamp = THREE.MathUtils.clamp;
+const mobileQuery = window.matchMedia('(max-width: 720px)');
+const isWeak = (navigator.hardwareConcurrency || 8) <= 4 || mobileQuery.matches;
+
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+const infoEl = document.getElementById('info');
+const partList = document.getElementById('partList');
+const graphCanvas = document.getElementById('graph');
+const gctx = graphCanvas.getContext('2d');
+
+// ---------- الثوابت ----------
+const V_BAT = 12;
+const R_CIRCUIT = 10;
+const I_MAX = V_BAT / R_CIRCUIT;
+const L_BASE = 0.35;
+const CORE_FACTOR = 6;
+const SPARK_DURATION = 0.45;
+
+// ---------- Renderer / Scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isWeak ? 1.25 : 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1f2529');
+scene.fog = new THREE.Fog('#1f2529', 18, 34);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.42;
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.2, 0.7, 0.2);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.maxPolarAngle = Math.PI * 0.46;
+
+const HOME_OFFSET = new THREE.Vector3(0, 6.2, 9.8).sub(controls.target);
+let zoom = 0;
+const header = document.querySelector('header');
+const TABS_GAP = 72;
+
+function visibleSheetHeight() {
+  if (!mobileQuery.matches) return 0;
+  const pane = [...document.querySelectorAll('.control-panel, .side')]
+    .find(node => getComputedStyle(node).display !== 'none');
+  return pane ? pane.offsetHeight + TABS_GAP : 0;
+}
+function applyViewOffset() {
+  if (!mobileQuery.matches) { camera.clearViewOffset(); return; }
+  const w = window.innerWidth, h = window.innerHeight;
+  const shift = (visibleSheetHeight() - header.offsetHeight) / 2;
+  camera.setViewOffset(w, h, 0, shift, w, h);
+}
+function fitCamera() {
+  const aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = aspect;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const nextZoom = clamp(1.0 / aspect, 1, 2.2);
+  if (nextZoom !== zoom) {
+    zoom = nextZoom;
+    camera.position.copy(controls.target).addScaledVector(HOME_OFFSET, zoom);
+    controls.minDistance = 5 * zoom;
+    controls.maxDistance = 16 * zoom;
+  }
+  applyViewOffset();
+}
+
+// ---------- Lights ----------
+scene.add(new THREE.HemisphereLight('#f4ead8', '#2a2420', 0.65));
+const lamp = new THREE.DirectionalLight('#ffe9c7', 2.3);
+lamp.position.set(-5, 10, 6);
+lamp.castShadow = true;
+lamp.shadow.mapSize.set(isWeak ? 1024 : 2048, isWeak ? 1024 : 2048);
+lamp.shadow.camera.left = -7; lamp.shadow.camera.right = 7;
+lamp.shadow.camera.top = 7; lamp.shadow.camera.bottom = -7;
+lamp.shadow.bias = -0.0004;
+lamp.shadow.radius = 4;
+scene.add(lamp);
+const rim = new THREE.DirectionalLight('#9fb7c9', 0.55);
+rim.position.set(6, 5, -7);
+scene.add(rim);
+
+// ---------- Textures ----------
+function makeWoodTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const g = c.getContext('2d');
+  const tones = ['#6a4024', '#73472a', '#5f3a21', '#7a4d2d'];
+  const planks = 4, ph = c.height / planks;
+  let seed = 7;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let p = 0; p < planks; p++) {
+    const y0 = p * ph;
+    g.fillStyle = tones[p % tones.length];
+    g.fillRect(0, y0, c.width, ph);
+    const grd = g.createLinearGradient(0, y0, 0, y0 + ph);
+    grd.addColorStop(0, 'rgba(0,0,0,.12)');
+    grd.addColorStop(.5, 'rgba(255,210,150,.04)');
+    grd.addColorStop(1, 'rgba(0,0,0,.18)');
+    g.fillStyle = grd; g.fillRect(0, y0, c.width, ph);
+    g.save(); g.beginPath(); g.rect(0, y0, c.width, ph); g.clip();
+    for (let i = 0; i < 70; i++) {
+      const yy = y0 + rand() * ph;
+      const amp = 1 + rand() * 4;
+      const freq = .002 + rand() * .006;
+      const phase = rand() * 10;
+      g.strokeStyle = rand() > .35
+        ? `rgba(35,18,8,${.05 + rand() * .2})`
+        : `rgba(196,136,84,${.04 + rand() * .12})`;
+      g.lineWidth = .4 + rand() * 1.6;
+      g.beginPath();
+      for (let x = 0; x <= c.width; x += 12) {
+        const v = yy + Math.sin(x * freq + phase) * amp;
+        x === 0 ? g.moveTo(x, v) : g.lineTo(x, v);
+      }
+      g.stroke();
+    }
+    g.restore();
+    if (p > 0) { g.fillStyle = 'rgba(18,9,4,.85)'; g.fillRect(0, y0 - 2, c.width, 4); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+const woodMap = makeWoodTexture();
+
+function makeLabelSprite(text) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.font = 'bold 84px Tajawal, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff';
+  g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 8;
+  g.fillText(text, 64, 68);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(0.3, 0.3, 1);
+  s.raycast = () => {};
+  return s;
+}
+
+// ---------- Materials ----------
+const woodMat = new THREE.MeshPhysicalMaterial({ map: woodMap, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+const copperMat = new THREE.MeshStandardMaterial({ color: '#c77a3a', metalness: 0.85, roughness: 0.35 });
+const brassMat = new THREE.MeshStandardMaterial({ color: '#d1a54c', metalness: 1, roughness: 0.34 });
+const steelMat = new THREE.MeshStandardMaterial({ color: '#b8bdc2', metalness: 1, roughness: 0.34 });
+const carbonMat = new THREE.MeshStandardMaterial({ color: '#22242a', roughness: 0.92 });
+const plasticMat = new THREE.MeshPhysicalMaterial({ color: '#1a1c1e', roughness: 0.42, clearcoat: 0.6 });
+const redMat = new THREE.MeshPhysicalMaterial({ color: '#b8352a', roughness: 0.55, clearcoat: 0.5 });
+const blueMat = new THREE.MeshPhysicalMaterial({ color: '#2c6fa6', roughness: 0.55, clearcoat: 0.5 });
+const wireRed = new THREE.MeshStandardMaterial({ color: '#b0352a', roughness: 0.6 });
+const wireDark = new THREE.MeshStandardMaterial({ color: '#202226', roughness: 0.7 });
+const coreMat = new THREE.MeshStandardMaterial({ color: '#6f7b86', metalness: 0.9, roughness: 0.45 });
+const sparkMat = new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0 });
+
+function mesh(geo, mat) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function rbox(w, h, d, r) { return new RoundedBoxGeometry(w, h, d, 3, r); }
+
+// ---------- Table ----------
+const TABLE_W = 8.6, TABLE_D = 5.4, TABLE_T = 0.26;
+const table = new THREE.Group();
+const tableTop = new THREE.Mesh(new RoundedBoxGeometry(TABLE_W, TABLE_T, TABLE_D, 4, 0.06), woodMat);
+tableTop.position.y = -TABLE_T / 2;
+tableTop.receiveShadow = true; tableTop.castShadow = true;
+table.add(tableTop);
+[[-3.8, -2.2], [3.8, -2.2], [-3.8, 2.2], [3.8, 2.2]].forEach(([x, z]) => {
+  const leg = mesh(new THREE.BoxGeometry(0.26, 3.1, 0.26), woodMat);
+  leg.position.set(x, -1.72, z);
+  table.add(leg);
+});
+scene.add(table);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({ color: '#22282c', roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -3.45;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// ---------- Dust ----------
+const dustCount = mobileQuery.matches ? 60 : 140;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+const dustSeed = new Float32Array(dustCount);
+const DUST_BOX = { x: 11, y: 5, z: 8, yOff: 0.4 };
+for (let i = 0; i < dustCount; i++) {
+  dustPos[i * 3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+  dustPos[i * 3 + 1] = Math.random() * DUST_BOX.y + DUST_BOX.yOff;
+  dustPos[i * 3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+  dustSeed[i]        = Math.random() * Math.PI * 2;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMap = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,246,224,1)');
+  grad.addColorStop(0.4, 'rgba(255,240,210,0.55)');
+  grad.addColorStop(1, 'rgba(255,240,210,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  size: 0.09, map: dustMap, color: '#fff4d9', transparent: true,
+  opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+scene.add(dust);
+const dustAttrib = dustGeo.getAttribute('position');
+function updateDust(dt, now) {
+  for (let i = 0; i < dustCount; i++) {
+    const i3 = i * 3;
+    const seed = dustSeed[i];
+    dustPos[i3]     += Math.sin(now * 0.0008 + seed) * dt * 0.18;
+    dustPos[i3 + 1] += dt * (0.06 + 0.09 * Math.sin(now * 0.0006 + seed * 1.7));
+    dustPos[i3 + 2] += Math.cos(now * 0.0007 + seed * 2.1) * dt * 0.15;
+    if (dustPos[i3 + 1] > DUST_BOX.y + DUST_BOX.yOff) {
+      dustPos[i3 + 1] = DUST_BOX.yOff;
+      dustPos[i3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+      dustPos[i3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+    }
+    if (Math.abs(dustPos[i3])     > DUST_BOX.x / 2) dustPos[i3]     *= -0.98;
+    if (Math.abs(dustPos[i3 + 2]) > DUST_BOX.z / 2) dustPos[i3 + 2] *= -0.98;
+  }
+  dustAttrib.needsUpdate = true;
+}
+
+// ---------- Components ----------
+const COIL_POS = new THREE.Vector3(-1.5, 0, 0);
+const COIL_Y = 0.62, COIL_R = 0.34, COIL_LEN = 1.5, VIS_TURNS = 10;
+
+function helixPoints(turns, len, radius, yCenter) {
+  const pts = [];
+  const N = turns * 26;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const ang = Math.PI + t * turns * Math.PI * 2;
+    pts.push(new THREE.Vector3(
+      -len / 2 + len * t,
+      yCenter + radius * Math.cos(ang),
+      radius * Math.sin(ang)
+    ));
+  }
+  return pts;
+}
+const coilCurve = new THREE.CatmullRomCurve3(helixPoints(VIS_TURNS, COIL_LEN, COIL_R, COIL_Y));
+const coilMesh = mesh(new THREE.TubeGeometry(coilCurve, 520, 0.026, 10, false), copperMat);
+const coilGroup = new THREE.Group();
+coilGroup.position.copy(COIL_POS);
+coilGroup.add(coilMesh);
+
+[-0.82, 0.82].forEach(x => {
+  const post = mesh(rbox(0.12, 0.34, 0.28, 0.02), woodMat);
+  post.position.set(x, 0.17, 0);
+  coilGroup.add(post);
+});
+const core = mesh(rbox(COIL_LEN + 0.35, 0.19, 0.19, 0.03), coreMat);
+core.position.set(0, COIL_Y, 0);
+coilGroup.add(core);
+scene.add(coilGroup);
+
+const battery = new THREE.Group();
+battery.position.set(-2.6, 0.35, 1.5);
+const batBody = mesh(rbox(0.9, 0.55, 0.55, 0.06), plasticMat);
+battery.add(batBody);
+const batBand = mesh(rbox(0.92, 0.2, 0.57, 0.05), redMat);
+battery.add(batBand);
+const batPos = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 16), brassMat);
+batPos.position.set(0.28, 0.32, 0);
+battery.add(batPos);
+const batNeg = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 16), steelMat);
+batNeg.position.set(-0.28, 0.3, 0);
+battery.add(batNeg);
+scene.add(battery);
+
+const resistor = new THREE.Group();
+resistor.position.set(-0.2, 0.35, 1.7);
+const resBody = mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.7, 20), plasticMat);
+resBody.rotation.z = Math.PI / 2;
+resistor.add(resBody);
+[-1, 1].forEach(s => {
+  const band = mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.05, 20), redMat);
+  band.rotation.z = Math.PI / 2;
+  band.position.x = s * 0.16;
+  resistor.add(band);
+});
+scene.add(resistor);
+
+const swGroup = new THREE.Group();
+swGroup.position.set(1.5, 0.35, 1.2);
+const swBase = mesh(rbox(0.7, 0.14, 0.42, 0.03), plasticMat);
+swGroup.add(swBase);
+[-0.22, 0.22].forEach(x => {
+  const term = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 14), brassMat);
+  term.position.set(x, 0.1, 0);
+  swGroup.add(term);
+});
+const swLever = new THREE.Group();
+swLever.position.set(-0.22, 0.13, 0);
+const blade = mesh(rbox(0.46, 0.04, 0.06, 0.01), copperMat);
+blade.position.x = 0.23;
+swLever.add(blade);
+const knob = mesh(new THREE.SphereGeometry(0.06, 16, 12), redMat);
+knob.position.x = 0.46;
+swLever.add(knob);
+swGroup.add(swLever);
+scene.add(swGroup);
+
+const sparkGroup = new THREE.Group();
+const sparkCore = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), sparkMat.clone());
+const sparkGlow = new THREE.Mesh(
+  new THREE.SphereGeometry(0.26, 16, 12),
+  new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+const sparkLight = new THREE.PointLight('#ffd27a', 0, 6);
+sparkGroup.add(sparkCore, sparkGlow, sparkLight);
+sparkGroup.position.set(1.72, 0.5, 1.2);
+scene.add(sparkGroup);
+
+const wireGroup = new THREE.Group();
+scene.add(wireGroup);
+function addWire(a, b, mat, bias = 0) {
+  const p1 = new THREE.Vector3(a.x + (a.x < 0 ? -0.15 : 0.15), 0.1, a.z + 0.2);
+  const p2 = new THREE.Vector3((a.x + b.x) / 2 + bias, 0.05, Math.max(a.z, b.z) + 0.3);
+  const p3 = new THREE.Vector3(b.x + (b.x < 0 ? 0.1 : -0.1), 0.1, b.z - 0.15);
+  const curve = new THREE.CatmullRomCurve3([a.clone(), p1, p2, p3, b.clone()]);
+  wireGroup.add(mesh(new THREE.TubeGeometry(curve, 70, 0.016, 8, false), mat));
+}
+addWire(new THREE.Vector3(COIL_POS.x + 0.9, 0.36, 0), new THREE.Vector3(1.3, 0.45, 1.05), wireRed, 0.2);
+addWire(new THREE.Vector3(1.72, 0.45, 1.2), new THREE.Vector3(0.15, 0.35, 1.7), wireDark, 0.1);
+addWire(new THREE.Vector3(-0.55, 0.35, 1.7), new THREE.Vector3(-2.35, 0.55, 1.5), wireDark, -0.2);
+addWire(new THREE.Vector3(-2.85, 0.55, 1.5), new THREE.Vector3(COIL_POS.x - 0.9, 0.36, 0), wireRed, -0.1);
+
+const fieldRings = new THREE.Group();
+for (let i = 0; i < 3; i++) {
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(0.46 + i * 0.1, 0.012, 8, 40),
+    new THREE.MeshBasicMaterial({ color: '#c9a227', transparent: true, opacity: 0.3 })
+  );
+  torus.rotation.y = Math.PI / 2;
+  torus.position.set(-0.45 + i * 0.45, COIL_Y, 0);
+  fieldRings.add(torus);
+}
+coilGroup.add(fieldRings);
+
+// ---------- Parts metadata ----------
+const PARTS = {
+  coil: {
+    name: 'الملف (الوشيعة)', en: 'Inductor Coil', note: 'قلب التجربة',
+    fn: 'ملف من سلك نحاسي معزول بعدد لفات N. عند تغيّر التيار فيه يتغيّر الفيض المغناطيسي الذي يخترقه، فتتولد فيه قوة دافعة محتثة تعاكس التغير (الحث الذاتي).',
+    list: ['زيادة عدد اللفات تزيد معامل الحث الذاتي L.', 'وجود القلب الحديدي يضاعف L عدة مرات.', 'L تقاس بالهنري (H).'],
+    place: 'في منتصف الطاولة.'
+  },
+  core: {
+    name: 'القلب الحديدي', en: 'Iron Core', note: 'يزيد الفيض',
+    fn: 'قضيب من الحديد المطاوع يوضع داخل الملف. لأنه عالي النفاذية المغناطيسية، يزيد الفيض المغناطيسي الناتج عن التيار، وبالتالي يزيد معامل الحث الذاتي L.',
+    list: ['بدون قلب: L صغير.', 'مع قلب حديدي: L يكبر نحو 6 أضعاف.'],
+    place: 'داخل الملف على طول محوره.'
+  },
+  battery: {
+    name: 'البطارية', en: 'DC Battery', note: 'مصدر التيار',
+    fn: 'مصدر للتيار المستمر (12V). عند غلق الدائرة يبدأ التيار بالازدياد تدريجيًا (وليس فورًا) بسبب الحث الذاتي للملف.',
+    place: 'على يسار الطاولة.'
+  },
+  resistor: {
+    name: 'المقاومة', en: 'Resistor', note: 'تحدد شدة التيار',
+    fn: 'مقاومة كهربائية (10Ω) تحدد شدة التيار النهائي في الدائرة (I = V/R = 1.2A) وتحمي الدائرة.',
+    place: 'بين المفتاح والبطارية.'
+  },
+  switch: {
+    name: 'المفتاح', en: 'Switch', note: 'غلق/فتح الدائرة',
+    fn: 'عند غلقه يزداد التيار تدريجيًا فتتولد قوة دافعة محتثة معاكسة (إشارة سالبة). وعند فتحه يهبط التيار بسرعة فتتولد قوة دافعة كبيرة بالاتجاه المعاكس تسبب شرارة بين طرفي المفتاح.',
+    list: ['الشرارة تحدث لحظة الفتح.', 'كلما كبر L زادت شدة الشرارة.'],
+    place: 'على يمين الطاولة.'
+  }
+};
+const PART_ORDER = ['coil', 'core', 'battery', 'resistor', 'switch'];
+
+// ---------- Info panel ----------
+const GENERAL_HTML = `
+<div class="info-title">الحث الذاتي</div>
+<div class="info-en">Self-Induction</div>
+<p class="info-fn">ظاهرة توليد قوة دافعة كهربائية محتثة في الملف نفسه نتيجة تغيّر التيار المار فيه (وبالتالي تغيّر الفيض المغناطيسي الذي يخترقه).</p>
+
+<div class="law-box">
+  <div class="law-title">قانون الحث الذاتي</div>
+  <div class="formula">L = N ΔΦ / ΔI</div>
+  <p>معامل الحث الذاتي L يساوي عدد اللفات N مضروبًا في تغيّر الفيض ΔΦ مقسومًا على تغيّر التيار ΔI، ويُقاس بالهنري (H).</p>
+</div>
+
+<div class="law-box">
+  <div class="law-title">القوة الدافعة المحتثة</div>
+  <div class="formula">ε<sub>ind</sub> = − L ΔI / Δt</div>
+  <p>الإشارة السالبة تعبّر عن قانون لنز: القوة الدافعة المحتثة تعاكس التغير في التيار.</p>
+</div>
+
+<p><b>العوامل المؤثرة على L:</b></p>
+<ul>
+  <li>شكل الملف وطوله.</li>
+  <li>عدد لفاته N.</li>
+  <li>نوع مادة القلب (هواء / حديد).</li>
+</ul>
+
+<p><b>ماذا يحدث عند غلق الدائرة؟</b><br>يزداد التيار تدريجيًا ← يزداد الفيض ← تتولد قوة دافعة محتثة تعاكس الزيادة (إشارة سالبة).</p>
+<p><b>ماذا يحدث عند فتح الدائرة؟</b><br>يهبط التيار بسرعة ← ينهار الفيض ← تتولد قوة دافعة كبيرة معاكسة تظهر على شكل شرارة بين طرفي المفتاح.</p>
+
+<details>
+  <summary>مثال من الملزمة (ص24)</summary>
+  <p><b>مثال 1:</b> ملف 800 لفة يمر فيه تيار شدته 6mA، والفيض 3×10⁻⁸ Wb.<br>
+  L = N ΔΦ/ΔI = 800 × (3×10⁻⁸ / 6×10⁻³) = 400×10⁻⁵ H.</p>
+  <p><b>مثال 2:</b> ملف 1000 لفة، L = 5mH، يتغير التيار من 4A إلى 0 خلال 0.2s.<br>
+  ΔΦ = 20×10⁻⁶ Wb، ε = −N ΔΦ/Δt = −0.1 V.</p>
+</details>
+
+<div class="law-box">
+  <div class="law-title">حاسبة الحث الذاتي</div>
+  <div class="calc">
+    <label>عدد اللفات N <input id="calcN" type="number" value="800" min="1" /></label>
+    <label>تغير الفيض ΔΦ (Wb) <input id="calcPhi" type="number" value="0.00000003" step="any" /></label>
+    <label>تغير التيار ΔI (A) <input id="calcI" type="number" value="0.006" step="any" /></label>
+    <button id="calcBtn" type="button" class="wide">احسب L</button>
+    <div id="calcOut" class="calc-out" hidden></div>
+  </div>
+</div>
+`;
+
+function buildPartList() {
+  partList.innerHTML = '';
+  PART_ORDER.forEach(id => {
+    const p = PARTS[id];
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `<span>${p.name}</span><small>${p.note || ''}</small>`;
+    btn.addEventListener('click', () => { selectPart(id); if (mobileQuery.matches) showTab('info'); });
+    li.appendChild(btn);
+    partList.appendChild(li);
+  });
+}
+
+function renderInfo(id) {
+  if (!id) {
+    infoEl.innerHTML = GENERAL_HTML;
+    wireCalculator();
+    return;
+  }
+  const p = PARTS[id];
+  if (!p) { renderInfo(null); return; }
+  let html = `
+    <div class="info-title">${p.name}</div>
+    <div class="info-en">${p.en}</div>
+    <p class="info-fn">${p.fn}</p>
+  `;
+  if (p.list && p.list.length) {
+    html += '<ul>' + p.list.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  }
+  if (p.place) html += `<p class="info-place">أين يوجد: ${p.place}</p>`;
+  html += `<button type="button" id="backInfo" style="margin-top:10px">عرض القوانين والشرح العام</button>`;
+  infoEl.innerHTML = html;
+  const back = infoEl.querySelector('#backInfo');
+  if (back) back.addEventListener('click', () => selectPart(null));
+  infoEl.scrollTop = 0;
+}
+
+function wireCalculator() {
+  const btn = infoEl.querySelector('#calcBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const N = parseFloat(infoEl.querySelector('#calcN').value) || 0;
+    const dPhi = parseFloat(infoEl.querySelector('#calcPhi').value) || 0;
+    const dI = parseFloat(infoEl.querySelector('#calcI').value) || 0;
+    const out = infoEl.querySelector('#calcOut');
+    if (dI === 0) {
+      out.hidden = false;
+      out.innerHTML = '<b>لا يمكن القسمة على صفر</b> — أدخل ΔI ≠ 0.';
+      return;
+    }
+    const L = N * dPhi / dI;
+    out.hidden = false;
+    out.innerHTML = `L = N ΔΦ/ΔI = <b>${L.toExponential(3)} H</b><br>وبالهنري: ${L.toFixed(6)} H`;
+  });
+}
+
+let selectedId = null;
+function selectPart(id) {
+  selectedId = id;
+  renderInfo(id);
+  partList.querySelectorAll('button').forEach((btn, i) => {
+    btn.classList.toggle('active', PART_ORDER[i] === id);
+  });
+}
+
+// ---------- State ----------
+const state = {
+  closed: false,
+  turns: 800,
+  coreOn: true,
+  auto: false,
+  autoT: 0,
+  I: 0,
+  dI: 0,
+  flux: 0,
+  emf: 0,
+  L: L_BASE,
+  spark: 0,
+  samples: [],
+  switchAngle: 0.55
+};
+state.L = computeL();
+
+function computeL() {
+  const base = L_BASE * (state.turns / 800);
+  return state.coreOn ? base * CORE_FACTOR : base;
+}
+
+// ---------- UI ----------
+const curOut = document.getElementById('curOut');
+const fluxOut = document.getElementById('fluxOut');
+const dIOut = document.getElementById('dIOut');
+const emfOut = document.getElementById('emfOut');
+const lOut = document.getElementById('lOut');
+const energyOut = document.getElementById('energyOut');
+const signOut = document.getElementById('signOut');
+const turnsInput = document.getElementById('turns');
+const turnsVal = document.getElementById('turnsVal');
+const switchToggle = document.getElementById('switchToggle');
+const coreToggle = document.getElementById('coreToggle');
+const autoBtn = document.getElementById('autoBtn');
+const sparkBtn = document.getElementById('sparkBtn');
+const resetBtn = document.getElementById('resetBtn');
+const soundBtn = document.getElementById('sound');
+const tabButtons = [...document.querySelectorAll('.tabs [data-tab]')];
+
+function showTab(name) {
+  document.body.dataset.tab = name;
+  tabButtons.forEach(btn => {
+    const sel = btn.dataset.tab === name;
+    btn.setAttribute('aria-selected', String(sel));
+    btn.tabIndex = sel ? 0 : -1;
+  });
+  requestAnimationFrame(applyViewOffset);
+}
+tabButtons.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+
+function syncToggles() {
+  switchToggle.setAttribute('aria-pressed', String(state.closed));
+  coreToggle.setAttribute('aria-pressed', String(state.coreOn));
+  autoBtn.textContent = state.auto ? 'إيقاف الفتح/الغلق التلقائي' : 'فتح/غلق تلقائي';
+  autoBtn.setAttribute('aria-pressed', String(state.auto));
+}
+
+function setSwitch(closed, byUser = true) {
+  if (state.closed === closed) return;
+  state.closed = closed;
+  if (closed) {
+    setStatus('أُغلق المفتاح: التيار يزداد تدريجيًا، والفيض يزداد، فتتولد قوة دافعة محتثة تعاكس الزيادة (إشارة سالبة).');
+  } else {
+    state.spark = SPARK_DURATION;
+    playSpark();
+    setStatus('فُتح المفتاح: التيار يهبط بسرعة، فينهار الفيض وتتولد قوة دافعة كبيرة معاكسة تظهر على شكل شرارة.');
+  }
+  syncToggles();
+}
+
+switchToggle.addEventListener('click', () => setSwitch(!state.closed));
+switchToggle.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setSwitch(!state.closed); }
+});
+coreToggle.addEventListener('click', () => {
+  state.coreOn = !state.coreOn;
+  state.L = computeL();
+  core.visible = state.coreOn;
+  setStatus(state.coreOn ? 'أُدخل القلب الحديدي: زاد الفيض وزاد معامل الحث الذاتي L.' : 'أُخرج القلب الحديدي: قلّ الفيض وقلّ معامل الحث الذاتي L.');
+  syncToggles();
+});
+coreToggle.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); coreToggle.click(); }
+});
+
+turnsInput.addEventListener('input', () => {
+  state.turns = +turnsInput.value;
+  turnsVal.textContent = String(state.turns);
+  state.L = computeL();
+});
+
+autoBtn.addEventListener('click', () => {
+  state.auto = !state.auto;
+  state.autoT = 0;
+  syncToggles();
+  if (state.auto) {
+    setStatus('الفتح والغلق التلقائي: راقب الفرق بين لحظة الغلق (زيادة تدريجية) ولحظة الفتح (شرارة).');
+  } else {
+    setStatus('توقف الفتح/الغلق التلقائي.');
+  }
+});
+
+sparkBtn.addEventListener('click', () => {
+  state.spark = SPARK_DURATION;
+  playSpark();
+  setStatus('شرارة اصطناعية: تظهر بين طرفي المفتاح لحظة فتح الدائرة.');
+});
+
+resetBtn.addEventListener('click', () => {
+  state.closed = false;
+  state.auto = false;
+  state.autoT = 0;
+  state.I = 0; state.dI = 0; state.flux = 0; state.emf = 0;
+  state.spark = 0;
+  state.samples = [];
+  state.turns = 800;
+  state.coreOn = true;
+  state.L = computeL();
+  turnsInput.value = '800';
+  turnsVal.textContent = '800';
+  core.visible = true;
+  syncToggles();
+  setStatus('أُعيدت التجربة إلى البداية: المفتاح مفتوح، التيار صفر.');
+  drawGraph();
+});
+
+function setStatus(text) { statusEl.textContent = text; }
+
+// ---------- Sound ----------
+const sound = { ctx: null, master: null, enabled: true };
+function audioContext() {
+  if (!sound.ctx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    sound.ctx = new Ctx();
+    sound.master = sound.ctx.createGain();
+    sound.master.gain.value = 0.5;
+    sound.master.connect(sound.ctx.destination);
+  }
+  if (sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function noiseBurst({ start = 0, duration = 0.05, freq = 3500, q = 2, gain = 0.4 }) {
+  const ctx = audioContext();
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = freq; filter.Q.value = q;
+  const env = ctx.createGain(); env.gain.value = gain;
+  src.connect(filter).connect(env).connect(sound.master);
+  src.start(ctx.currentTime + start);
+}
+function playSpark() {
+  if (!sound.enabled) return;
+  noiseBurst({ duration: 0.08, freq: 4200, q: 2.5, gain: 0.55 });
+  noiseBurst({ start: 0.03, duration: 0.05, freq: 2600, q: 3, gain: 0.3 });
+}
+soundBtn.addEventListener('click', e => {
+  sound.enabled = !sound.enabled;
+  e.currentTarget.textContent = sound.enabled ? 'الصوت: تشغيل' : 'الصوت: إيقاف';
+  e.currentTarget.setAttribute('aria-pressed', String(sound.enabled));
+});
+
+// ---------- Graph ----------
+function drawGraph() {
+  const w = graphCanvas.clientWidth;
+  const h = graphCanvas.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+  if (graphCanvas.width !== tw || graphCanvas.height !== th) {
+    graphCanvas.width = tw; graphCanvas.height = th;
+  }
+  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gctx.clearRect(0, 0, w, h);
+  gctx.fillStyle = 'rgba(0,0,0,0.16)';
+  gctx.fillRect(0, 0, w, h);
+
+  const mid = h / 2;
+  gctx.strokeStyle = 'rgba(236,228,212,0.16)';
+  gctx.lineWidth = 1;
+  gctx.beginPath(); gctx.moveTo(0, mid); gctx.lineTo(w, mid); gctx.stroke();
+
+  gctx.fillStyle = 'rgba(180,188,183,0.75)';
+  gctx.font = '10px Tajawal, Arial';
+  gctx.textAlign = 'right';
+  gctx.fillText('+', w - 6, 12);
+  gctx.fillText('0', w - 6, mid + 3);
+  gctx.fillText('−', w - 6, h - 6);
+
+  const now = performance.now() / 1000;
+  const windowSec = 6;
+  const samples = state.samples;
+  if (samples.length > 1) {
+    for (let i = 1; i < samples.length; i++) {
+      const a = samples[i - 1], b = samples[i];
+      if (b.t < now - windowSec) continue;
+      const x1 = w - ((now - a.t) / windowSec) * w;
+      const x2 = w - ((now - b.t) / windowSec) * w;
+      const v1 = clamp(a.v / 8, -1, 1);
+      const v2 = clamp(b.v / 8, -1, 1);
+      const y1 = mid - v1 * (mid - 12);
+      const y2 = mid - v2 * (mid - 12);
+      gctx.strokeStyle = (a.v + b.v) >= 0 ? '#6fd98a' : '#ff8a65';
+      gctx.lineWidth = 2;
+      gctx.beginPath(); gctx.moveTo(x1, y1); gctx.lineTo(x2, y2); gctx.stroke();
+    }
+  }
+}
+
+// ---------- Readouts ----------
+function fmtSigned(v, d) {
+  const eps = Math.pow(10, -d) * 0.5;
+  const s = Math.abs(v) < eps ? 0 : v;
+  return (s > 0 ? '+' : '') + s.toFixed(d);
+}
+let lastUI = 0;
+function updateReadouts() {
+  curOut.textContent = `${state.I.toFixed(2)} A`;
+  fluxOut.textContent = `${fmtSigned(state.flux * 1000, 1)} mWb`;
+  dIOut.textContent = `${fmtSigned(state.dI, 1)} A/s`;
+  emfOut.textContent = `${fmtSigned(state.emf, 2)} V`;
+  lOut.textContent = `${state.L.toFixed(2)} H`;
+  energyOut.textContent = `${(0.5 * state.L * state.I * state.I).toFixed(2)} J`;
+
+  if (state.spark > 0) {
+    signOut.className = 'sign spark';
+    signOut.textContent = 'لحظة الفتح: شرارة بين طرفي المفتاح ⚡';
+  } else if (state.closed) {
+    signOut.className = 'sign neg';
+    signOut.textContent = 'الدائرة مغلقة: قوة دافعة محتثة معاكسة (سالب)';
+  } else if (Math.abs(state.emf) > 0.15) {
+    signOut.className = 'sign pos';
+    signOut.textContent = 'الدائرة مفتوحة: قوة دافعة معاكسة (موجب)';
+  } else {
+    signOut.className = 'sign';
+    signOut.textContent = 'الدائرة مفتوحة: التيار صفر';
+  }
+}
+
+// ---------- Animation ----------
+let lastFrame = performance.now();
+let lastSample = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+  lastFrame = now;
+
+  if (state.auto) {
+    state.autoT += dt;
+    const cycle = 2.4;
+    const phase = state.autoT % cycle;
+    const shouldClose = phase < cycle / 2;
+    if (shouldClose !== state.closed) setSwitch(shouldClose, false);
+  }
+
+  const target = state.closed ? I_MAX : 0;
+  const prevI = state.I;
+  const tau = state.L / R_CIRCUIT * 0.05 + 0.04;
+  const alpha = Math.min(1, dt / tau);
+  state.I += (target - state.I) * alpha;
+  if (state.I < 0.001) state.I = 0;
+  const dI = (state.I - prevI) / dt;
+  state.dI += (dI - state.dI) * Math.min(1, dt * 20);
+
+  const fluxScale = 0.004 * (state.turns / 800) * (state.coreOn ? 2.2 : 0.6);
+  state.flux = fluxScale * state.I;
+  let emf = -state.L * state.dI;
+  if (!state.closed && state.spark > 0) emf *= 2.2;
+  state.emf = emf;
+
+  if (state.spark > 0) {
+    state.spark = Math.max(0, state.spark - dt);
+    const t = state.spark / SPARK_DURATION;
+    const flicker = 0.55 + 0.45 * Math.sin(now * 0.09);
+    sparkCore.material.opacity = t * flicker;
+    sparkCore.scale.setScalar(0.6 + (1 - t) * 1.6);
+    sparkGlow.material.opacity = t * 0.55 * flicker;
+    sparkGlow.scale.setScalar(0.8 + (1 - t) * 2.2);
+    sparkLight.intensity = t * 5 * flicker;
+  } else {
+    sparkCore.material.opacity = 0;
+    sparkGlow.material.opacity = 0;
+    sparkLight.intensity = 0;
+  }
+
+  const targetAngle = state.closed ? 0 : 0.55;
+  state.switchAngle += (targetAngle - state.switchAngle) * Math.min(1, dt * 12);
+  swLever.rotation.z = state.switchAngle;
+
+  const glow = clamp(state.I / I_MAX, 0, 1);
+  if (!coilMesh.material.emissive) coilMesh.material.emissive = new THREE.Color();
+  coilMesh.material.emissive.set('#ff9a3c');
+  coilMesh.material.emissiveIntensity = glow * 0.35;
+  fieldRings.children.forEach((r, i) => {
+    r.material.opacity = 0.12 + glow * 0.5 * (1 - i * 0.18);
+    r.scale.setScalar(0.92 + glow * 0.14);
+  });
+
+  if (!core.material.emissive) core.material.emissive = new THREE.Color();
+  core.material.emissive.set('#7a5a1a');
+  core.material.emissiveIntensity = glow * 0.25;
+
+  updateDust(dt, now);
+
+  const nowSec = now / 1000;
+  if (nowSec - lastSample > 0.035) {
+    lastSample = nowSec;
+    state.samples.push({ t: nowSec, v: state.emf });
+    if (state.samples.length > 500) state.samples.shift();
+    while (state.samples.length && state.samples[0].t < nowSec - 6.6) state.samples.shift();
+  }
+  if (nowSec - lastUI > 0.06) {
+    lastUI = nowSec;
+    updateReadouts();
+    drawGraph();
+  }
+
+  controls.update();
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+
+// ---------- Init ----------
+window.addEventListener('resize', fitCamera);
+if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', fitCamera);
+
+buildPartList();
+renderInfo(null);
+selectPart(null);
+core.visible = state.coreOn;
+syncToggles();
+setStatus('المفتاح مفتوح والتيار صفر. اضغط المفتاح (أو زر الفتح/الغلق التلقائي) لبدء التجربة.');
+fitCamera();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ورشة الحث الذاتي — المفتاح والشرارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #1f2529; --ivory: #ece4d4; --brass: #c9a227; --guide: #6fd98a;
+    --muted: #b4bcb7; --line: rgba(236,228,212,0.12);
+    --panel: rgba(31,37,41,0.88); --panel-solid: rgba(31,37,41,0.96);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.5);
+    --neg: #ff8a65; --spark: #ffe08a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body {
+    height: 100%; background: var(--bg); color: var(--ivory);
+    font-family: 'Tajawal', sans-serif; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  #stage canvas { display: block; }
+
+  header {
+    position: fixed; top: 20px; right: 24px; left: 24px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; pointer-events: none; z-index: 20; padding-right: 150px;
+  }
+  .title h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .title p { margin-top: 6px; font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 44ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+  .school { font-size: 13px; line-height: 1.8; color: var(--muted); text-align: center; max-width: 380px; pointer-events: none; }
+  .school strong { color: var(--ivory); font-weight: 700; }
+  .school .meta { color: var(--brass); font-size: 12px; }
+
+  .works-menu-wrapper { position: fixed; top: 20px; right: 24px; z-index: 100; pointer-events: auto; }
+  .works-btn {
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    color: var(--ivory); background: var(--panel);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 999px;
+    padding: 9px 14px 9px 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    transition: background .2s, border-color .2s, transform .15s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+  .works-btn:hover { background: rgba(236,228,212,0.12); border-color: rgba(201,162,39,0.4); }
+  .works-btn:active { transform: scale(0.97); }
+  .works-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .works-btn-icon { display: inline-flex; opacity: 0.85; }
+  .works-btn-chevron { transition: transform .25s; }
+  .works-btn[aria-expanded="true"] .works-btn-chevron { transform: rotate(180deg); }
+  .works-menu {
+    position: absolute; top: calc(100% + 10px); right: 0;
+    min-width: 300px; max-width: 340px;
+    background: var(--panel-solid); backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 8px; box-shadow: var(--shadow-lg);
+    animation: dropdownIn .22s cubic-bezier(.2,.9,.3,1.1);
+    transform-origin: top right;
+  }
+  @keyframes dropdownIn { from { opacity: 0; transform: translateY(-8px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .works-menu-header {
+    padding: 8px 12px 10px; font-size: 11px; font-weight: 700;
+    color: var(--brass); letter-spacing: .06em; text-transform: uppercase;
+    border-bottom: 1px solid var(--line); margin-bottom: 4px;
+  }
+  .works-item {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+    border-radius: 10px; color: var(--ivory); text-decoration: none;
+    transition: background .15s; cursor: pointer;
+  }
+  .works-item:hover { background: rgba(236,228,212,0.08); }
+  .works-item.current { background: rgba(201,162,39,0.14); border: 1px solid rgba(201,162,39,0.3); padding: 9px 11px; }
+  .works-item.current .works-label { color: var(--brass); }
+  .works-icon {
+    width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center;
+    background: rgba(236,228,212,0.06); border-radius: 9px; font-size: 18px;
+  }
+  .works-item:hover .works-icon { background: rgba(236,228,212,0.12); }
+  .works-item.current .works-icon { background: rgba(201,162,39,0.2); }
+  .works-info { flex: 1; min-width: 0; }
+  .works-label { font-size: 14px; font-weight: 600; color: var(--ivory); }
+  .works-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .works-badge {
+    font-size: 9px; font-weight: 700; padding: 2px 6px;
+    background: rgba(201,162,39,0.2); color: var(--brass);
+    border-radius: 4px; letter-spacing: .04em;
+  }
+
+  button {
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    color: var(--ivory); background: rgba(236,228,212,0.08);
+    border: 1px solid rgba(236,228,212,0.18);
+    border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    transition: background .2s, border-color .2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:hover { background: rgba(236,228,212,0.16); }
+  button:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  .panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px;
+  }
+  .panel h2 { font-size: 13px; font-weight: 700; color: var(--brass); margin-bottom: 10px; }
+
+  .control-panel {
+    position: fixed; top: 120px; left: 24px; width: 260px;
+    display: flex; flex-direction: column; gap: 10px; z-index: 15;
+    max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain;
+  }
+  .wide { width: 100%; border-radius: 12px; }
+  .status { font-size: 13px; color: var(--muted); line-height: 1.6; min-height: 3.2em; }
+
+  .readout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .readout-grid > div {
+    background: rgba(236,228,212,0.045); border: 1px solid rgba(236,228,212,0.07);
+    border-radius: 10px; padding: 6px 8px;
+    font-size: 11px; color: var(--muted); line-height: 1.5;
+  }
+  .readout-grid b {
+    display: block; color: var(--ivory); font-size: 14px;
+    font-variant-numeric: tabular-nums; font-weight: 700;
+    direction: ltr; text-align: right; margin-top: 2px;
+  }
+  .sign {
+    text-align: center; font-size: 12.5px; font-weight: 700;
+    padding: 7px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(236,228,212,0.04);
+    color: var(--muted);
+  }
+  .sign.pos { color: var(--guide); border-color: rgba(111,217,138,0.35); background: rgba(111,217,138,0.1); }
+  .sign.neg { color: var(--neg); border-color: rgba(255,138,101,0.35); background: rgba(255,138,101,0.1); }
+  .sign.spark { color: var(--spark); border-color: rgba(255,224,138,0.5); background: rgba(255,224,138,0.14); }
+
+  #graph {
+    width: 100%; height: 110px; display: block;
+    border-radius: 10px; background: rgba(0,0,0,0.18);
+    border: 1px solid var(--line);
+  }
+
+  label.range {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 8px;
+    align-items: center; font-size: 12px; color: var(--muted);
+  }
+  label.range b { color: var(--ivory); font-size: 12.5px; direction: ltr; }
+  label.range input { grid-column: 1 / -1; width: 100%; accent-color: var(--brass); }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .switch-row span { font-size: 12.5px; color: var(--muted); }
+  .toggle {
+    position: relative; width: 54px; height: 30px; border-radius: 999px;
+    background: rgba(236,228,212,0.14); border: 1px solid rgba(236,228,212,0.2);
+    cursor: pointer; transition: background .2s; flex-shrink: 0;
+  }
+  .toggle::after {
+    content: ''; position: absolute; top: 3px; right: 3px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ivory); transition: transform .2s;
+  }
+  .toggle[aria-pressed="true"] { background: rgba(111,217,138,0.35); }
+  .toggle[aria-pressed="true"]::after { transform: translateX(-24px); }
+
+  .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tools button { padding: 8px 8px; font-size: 12px; border-radius: 12px; }
+
+  .side {
+    position: fixed; top: 120px; right: 24px; bottom: 20px; width: 310px;
+    display: flex; flex-direction: column; gap: 12px; z-index: 15;
+  }
+  .info { flex: 0 1 auto; max-height: 58%; overflow-y: auto; overscroll-behavior: contain; }
+  .info-title { font-size: 19px; font-weight: 800; color: var(--ivory); line-height: 1.3; }
+  .info-en { font-size: 11px; color: var(--muted); direction: ltr; text-align: right; margin: 2px 0 8px; }
+  .info-fn { font-size: 13px; line-height: 1.85; }
+  .info ul { margin: 8px 0 0; padding-inline-start: 18px; font-size: 12.5px; line-height: 1.75; color: var(--muted); }
+  .info p { font-size: 12.8px; line-height: 1.85; margin-top: 8px; }
+  .info b { color: var(--ivory); }
+  .law-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: rgba(201,162,39,0.09); border: 1px dashed rgba(201,162,39,0.4);
+  }
+  .law-title { font-size: 12px; font-weight: 700; color: var(--brass); margin-bottom: 4px; }
+  .formula {
+    direction: ltr; text-align: center; font-size: 19px; font-weight: 800;
+    font-variant-numeric: tabular-nums; letter-spacing: .3px; padding: 4px 0 2px;
+  }
+  .formula sub { font-size: .68em; }
+  .law-box p { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .calc { display: grid; gap: 8px; margin-top: 10px; }
+  .calc label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+  .calc input {
+    font-family: inherit; font-size: 14px; padding: 8px 10px;
+    border-radius: 10px; color: var(--ivory);
+    background: rgba(236,228,212,0.06);
+    border: 1px solid rgba(236,228,212,0.2); direction: ltr;
+  }
+  .calc-out {
+    margin-top: 4px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(111,217,138,0.08); border: 1px solid rgba(111,217,138,0.3);
+    font-size: 13px; line-height: 1.8;
+  }
+  .calc-out b { color: var(--guide); font-size: 16px; direction: ltr; display: inline-block; }
+
+  .parts { flex: 1 1 0; min-height: 120px; overflow-y: auto; }
+  .parts ul { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .parts li button {
+    width: 100%; text-align: right; border-radius: 10px;
+    background: transparent; border-color: transparent;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 10px;
+  }
+  .parts li button:hover, .parts li button.active {
+    background: rgba(201,162,39,0.14); border-color: rgba(201,162,39,0.35);
+  }
+  .parts li small { color: var(--muted); font-size: 12px; }
+
+  .hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: var(--muted); line-height: 1.7; text-align: center;
+    background: rgba(31,37,41,0.75); padding: 8px 14px; border-radius: 12px;
+    border: 1px solid var(--line); white-space: nowrap; z-index: 15; backdrop-filter: blur(8px);
+  }
+  .hint .legend { color: var(--guide); }
+
+  #tag {
+    position: fixed; left: 0; top: 0; pointer-events: none;
+    transform: translate(-50%, -100%);
+    background: var(--ivory); color: var(--bg);
+    font-size: 13px; font-weight: 700; padding: 4px 10px;
+    border-radius: 999px; opacity: 0; transition: opacity .15s;
+    white-space: nowrap; z-index: 20;
+  }
+  #tag.show { opacity: 1; }
+
+  #loading {
+    position: fixed; inset: 0; display: grid; place-items: center;
+    color: var(--muted); font-size: 15px; z-index: 200; background: var(--bg);
+  }
+  #loading .spinner {
+    width: 32px; height: 32px; margin: 0 auto 14px;
+    border: 2px solid rgba(201,162,39,0.2); border-top-color: var(--brass);
+    border-radius: 50%; animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .tabs { display: none; }
+
+  @media (max-width: 900px) { .hint { display: none; } .title p { display: none; } .school { display: none; } }
+  @media (max-width: 720px) {
+    header { flex-direction: column; top: 64px; right: 12px; left: 12px; gap: 10px; padding-right: 0; }
+    .works-menu-wrapper { top: 12px; right: 12px; }
+    .works-btn-label { display: none; }
+    .works-btn { padding: 9px; }
+    .works-menu { min-width: 260px; }
+    .title h1 { font-size: 20px; }
+    .actions button { padding: 8px 14px; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+      left: 12px; padding: 4px; background: var(--panel);
+      border: 1px solid var(--line); border-radius: 14px; z-index: 20;
+    }
+    .tabs button {
+      min-height: 44px; padding: 8px 4px; font-size: 14px;
+      border: 0; border-radius: 10px; background: transparent;
+    }
+    .tabs button[aria-selected="true"] { background: rgba(201,162,39,0.18); color: var(--brass); }
+    .control-panel, .side {
+      top: auto; right: 12px; bottom: calc(76px + env(safe-area-inset-bottom));
+      left: 12px; width: auto; max-height: 44dvh; overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .info { max-height: none; flex: 1 1 auto; overflow-y: auto; }
+    .parts { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+    .panel { background: var(--panel-solid); }
+    body[data-tab="stage"] .side,
+    body[data-tab="info"] .control-panel,
+    body[data-tab="parts"] .control-panel,
+    body[data-tab="info"] .parts,
+    body[data-tab="parts"] #info { display: none; }
+    .parts li small { display: none; }
+    .parts li button { min-height: 44px; }
+  }
+</style>
+</head>
+<body data-tab="stage">
+
+  <div id="loading">
+    <div>
+      <div class="spinner"></div>
+      <div>جارٍ تجهيز مختبر الحث الذاتي…</div>
+    </div>
+  </div>
+
+  <div id="stage" role="img" aria-label="مشهد ثلاثي الأبعاد لتجربة الحث الذاتي: ملف وقلب حديدي ومفتاح وبطارية ومقاومة"></div>
+
+  <div class="works-menu-wrapper">
+    <button id="worksMenuBtn" class="works-btn" aria-haspopup="true" aria-expanded="false">
+      <span class="works-btn-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </span>
+      <span class="works-btn-label">الأعمال</span>
+      <svg class="works-btn-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+    <div id="worksMenu" class="works-menu" role="menu" aria-label="الأعمال" hidden>
+      <div class="works-menu-header">الأعمال</div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title">
+      <h1 id="workshopTitle">ورشة الحث الذاتي — المفتاح والشرارة</h1>
+      <p id="workshopSubtitle">أغلق المفتاح وافتحه وراقب التيار والفيض والقوة الدافعة المحتثة والشرارة في المفتاح، ثم غيّر عدد اللفات والقلب الحديدي.</p>
+    </div>
+    <p class="school">
+      <strong>إعدادية العامرية المهنية</strong><br />
+      المشرفة: ست بيداء<br />
+      <span class="meta">تم برمجة هذا الموقع من ثالث اتصالات -أ- 2026-2027</span>
+    </p>
+    <div class="actions">
+      <button id="resetBtn" type="button">إعادة</button>
+      <button id="sound" type="button" aria-pressed="true">الصوت: تشغيل</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="لوحات الورشة">
+    <button type="button" role="tab" data-tab="stage" aria-selected="true">التجربة</button>
+    <button type="button" role="tab" data-tab="info" aria-selected="false">الشرح</button>
+    <button type="button" role="tab" data-tab="parts" aria-selected="false">القطع</button>
+  </nav>
+
+  <section class="panel control-panel" aria-label="لوحة التحكم والقراءات">
+    <div class="switch-row">
+      <span>المفتاح (غلق/فتح)</span>
+      <div id="switchToggle" class="toggle" role="button" tabindex="0" aria-pressed="false" aria-label="المفتاح"></div>
+    </div>
+
+    <div class="readout-grid">
+      <div>التيار I <b id="curOut">0.00 A</b></div>
+      <div>الفيض Φ <b id="fluxOut">0.0 mWb</b></div>
+      <div>معدل تغير التيار ΔI/Δt <b id="dIOut">0.0 A/s</b></div>
+      <div>القوة الدافعة المحتثة ε <b id="emfOut">+0.00 V</b></div>
+      <div>معامل الحث الذاتي L <b id="lOut">0.40 H</b></div>
+      <div>الطاقة المختزنة <b id="energyOut">0.00 J</b></div>
+    </div>
+
+    <div class="sign" id="signOut">الحالة: الدائرة مفتوحة</div>
+
+    <canvas id="graph" aria-label="رسم بياني حي للتيار والقوة الدافعة المحتثة"></canvas>
+
+    <label class="range">
+      عدد اللفات N <b id="turnsVal">800</b>
+      <input id="turns" type="range" min="200" max="1500" step="50" value="800" />
+    </label>
+
+    <div class="switch-row">
+      <span>القلب الحديدي</span>
+      <div id="coreToggle" class="toggle" role="button" tabindex="0" aria-pressed="true" aria-label="القلب الحديدي"></div>
+    </div>
+
+    <div class="tools">
+      <button id="autoBtn" type="button" aria-pressed="false">فتح/غلق تلقائي</button>
+      <button id="sparkBtn" type="button">إظهار الشرارة</button>
+    </div>
+
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <div class="side">
+    <section id="info" class="panel info" aria-live="polite"></section>
+    <aside class="panel parts" aria-label="قائمة أجزاء الدائرة">
+      <h2>أجزاء الدائرة</h2>
+      <ul id="partList"></ul>
+    </aside>
+  </div>
+
+  <div class="hint">
+    اضغط المفتاح · <span class="legend">الأخضر</span> موجة القوة الدافعة المحتثة · <span style="color:var(--spark)">الأصفر</span> لحظة الشرارة
+  </div>
+  <div id="tag"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const clamp = THREE.MathUtils.clamp;
+const mobileQuery = window.matchMedia('(max-width: 720px)');
+const isWeak = (navigator.hardwareConcurrency || 8) <= 4 || mobileQuery.matches;
+
+const stage = document.getElementById('stage');
+const statusEl = document.getElementById('status');
+const infoEl = document.getElementById('info');
+const partList = document.getElementById('partList');
+const graphCanvas = document.getElementById('graph');
+const gctx = graphCanvas.getContext('2d');
+
+// ---------- الثوابت ----------
+const V_BAT = 12;
+const R_CIRCUIT = 10;
+const I_MAX = V_BAT / R_CIRCUIT;
+const L_BASE = 0.35;
+const CORE_FACTOR = 6;
+const SPARK_DURATION = 0.45;
+
+// ---------- Renderer / Scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isWeak ? 1.25 : 1.75));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+document.getElementById('loading').remove();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#1f2529');
+scene.fog = new THREE.Fog('#1f2529', 18, 34);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.42;
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.2, 0.7, 0.2);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.maxPolarAngle = Math.PI * 0.46;
+
+const HOME_OFFSET = new THREE.Vector3(0, 6.2, 9.8).sub(controls.target);
+let zoom = 0;
+const header = document.querySelector('header');
+const TABS_GAP = 72;
+
+function visibleSheetHeight() {
+  if (!mobileQuery.matches) return 0;
+  const pane = [...document.querySelectorAll('.control-panel, .side')]
+    .find(node => getComputedStyle(node).display !== 'none');
+  return pane ? pane.offsetHeight + TABS_GAP : 0;
+}
+function applyViewOffset() {
+  if (!mobileQuery.matches) { camera.clearViewOffset(); return; }
+  const w = window.innerWidth, h = window.innerHeight;
+  const shift = (visibleSheetHeight() - header.offsetHeight) / 2;
+  camera.setViewOffset(w, h, 0, shift, w, h);
+}
+function fitCamera() {
+  const aspect = window.innerWidth / window.innerHeight;
+  camera.aspect = aspect;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const nextZoom = clamp(1.0 / aspect, 1, 2.2);
+  if (nextZoom !== zoom) {
+    zoom = nextZoom;
+    camera.position.copy(controls.target).addScaledVector(HOME_OFFSET, zoom);
+    controls.minDistance = 5 * zoom;
+    controls.maxDistance = 16 * zoom;
+  }
+  applyViewOffset();
+}
+
+// ---------- Lights ----------
+scene.add(new THREE.HemisphereLight('#f4ead8', '#2a2420', 0.65));
+const lamp = new THREE.DirectionalLight('#ffe9c7', 2.3);
+lamp.position.set(-5, 10, 6);
+lamp.castShadow = true;
+lamp.shadow.mapSize.set(isWeak ? 1024 : 2048, isWeak ? 1024 : 2048);
+lamp.shadow.camera.left = -7; lamp.shadow.camera.right = 7;
+lamp.shadow.camera.top = 7; lamp.shadow.camera.bottom = -7;
+lamp.shadow.bias = -0.0004;
+lamp.shadow.radius = 4;
+scene.add(lamp);
+const rim = new THREE.DirectionalLight('#9fb7c9', 0.55);
+rim.position.set(6, 5, -7);
+scene.add(rim);
+
+// ---------- Textures ----------
+function makeWoodTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const g = c.getContext('2d');
+  const tones = ['#6a4024', '#73472a', '#5f3a21', '#7a4d2d'];
+  const planks = 4, ph = c.height / planks;
+  let seed = 7;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let p = 0; p < planks; p++) {
+    const y0 = p * ph;
+    g.fillStyle = tones[p % tones.length];
+    g.fillRect(0, y0, c.width, ph);
+    const grd = g.createLinearGradient(0, y0, 0, y0 + ph);
+    grd.addColorStop(0, 'rgba(0,0,0,.12)');
+    grd.addColorStop(.5, 'rgba(255,210,150,.04)');
+    grd.addColorStop(1, 'rgba(0,0,0,.18)');
+    g.fillStyle = grd; g.fillRect(0, y0, c.width, ph);
+    g.save(); g.beginPath(); g.rect(0, y0, c.width, ph); g.clip();
+    for (let i = 0; i < 70; i++) {
+      const yy = y0 + rand() * ph;
+      const amp = 1 + rand() * 4;
+      const freq = .002 + rand() * .006;
+      const phase = rand() * 10;
+      g.strokeStyle = rand() > .35
+        ? `rgba(35,18,8,${.05 + rand() * .2})`
+        : `rgba(196,136,84,${.04 + rand() * .12})`;
+      g.lineWidth = .4 + rand() * 1.6;
+      g.beginPath();
+      for (let x = 0; x <= c.width; x += 12) {
+        const v = yy + Math.sin(x * freq + phase) * amp;
+        x === 0 ? g.moveTo(x, v) : g.lineTo(x, v);
+      }
+      g.stroke();
+    }
+    g.restore();
+    if (p > 0) { g.fillStyle = 'rgba(18,9,4,.85)'; g.fillRect(0, y0 - 2, c.width, 4); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+const woodMap = makeWoodTexture();
+
+function makeLabelSprite(text) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.font = 'bold 84px Tajawal, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffffff';
+  g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 8;
+  g.fillText(text, 64, 68);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(0.3, 0.3, 1);
+  s.raycast = () => {};
+  return s;
+}
+
+// ---------- Materials ----------
+const woodMat = new THREE.MeshPhysicalMaterial({ map: woodMap, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+const copperMat = new THREE.MeshStandardMaterial({ color: '#c77a3a', metalness: 0.85, roughness: 0.35 });
+const brassMat = new THREE.MeshStandardMaterial({ color: '#d1a54c', metalness: 1, roughness: 0.34 });
+const steelMat = new THREE.MeshStandardMaterial({ color: '#b8bdc2', metalness: 1, roughness: 0.34 });
+const carbonMat = new THREE.MeshStandardMaterial({ color: '#22242a', roughness: 0.92 });
+const plasticMat = new THREE.MeshPhysicalMaterial({ color: '#1a1c1e', roughness: 0.42, clearcoat: 0.6 });
+const redMat = new THREE.MeshPhysicalMaterial({ color: '#b8352a', roughness: 0.55, clearcoat: 0.5 });
+const blueMat = new THREE.MeshPhysicalMaterial({ color: '#2c6fa6', roughness: 0.55, clearcoat: 0.5 });
+const wireRed = new THREE.MeshStandardMaterial({ color: '#b0352a', roughness: 0.6 });
+const wireDark = new THREE.MeshStandardMaterial({ color: '#202226', roughness: 0.7 });
+const coreMat = new THREE.MeshStandardMaterial({ color: '#6f7b86', metalness: 0.9, roughness: 0.45 });
+const sparkMat = new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0 });
+
+function mesh(geo, mat) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function rbox(w, h, d, r) { return new RoundedBoxGeometry(w, h, d, 3, r); }
+
+// ---------- Table ----------
+const TABLE_W = 8.6, TABLE_D = 5.4, TABLE_T = 0.26;
+const table = new THREE.Group();
+const tableTop = new THREE.Mesh(new RoundedBoxGeometry(TABLE_W, TABLE_T, TABLE_D, 4, 0.06), woodMat);
+tableTop.position.y = -TABLE_T / 2;
+tableTop.receiveShadow = true; tableTop.castShadow = true;
+table.add(tableTop);
+[[-3.8, -2.2], [3.8, -2.2], [-3.8, 2.2], [3.8, 2.2]].forEach(([x, z]) => {
+  const leg = mesh(new THREE.BoxGeometry(0.26, 3.1, 0.26), woodMat);
+  leg.position.set(x, -1.72, z);
+  table.add(leg);
+});
+scene.add(table);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({ color: '#22282c', roughness: 0.95 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -3.45;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// ---------- Dust ----------
+const dustCount = mobileQuery.matches ? 60 : 140;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+const dustSeed = new Float32Array(dustCount);
+const DUST_BOX = { x: 11, y: 5, z: 8, yOff: 0.4 };
+for (let i = 0; i < dustCount; i++) {
+  dustPos[i * 3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+  dustPos[i * 3 + 1] = Math.random() * DUST_BOX.y + DUST_BOX.yOff;
+  dustPos[i * 3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+  dustSeed[i]        = Math.random() * Math.PI * 2;
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMap = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255,246,224,1)');
+  grad.addColorStop(0.4, 'rgba(255,240,210,0.55)');
+  grad.addColorStop(1, 'rgba(255,240,210,0)');
+  g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+  size: 0.09, map: dustMap, color: '#fff4d9', transparent: true,
+  opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+}));
+scene.add(dust);
+const dustAttrib = dustGeo.getAttribute('position');
+function updateDust(dt, now) {
+  for (let i = 0; i < dustCount; i++) {
+    const i3 = i * 3;
+    const seed = dustSeed[i];
+    dustPos[i3]     += Math.sin(now * 0.0008 + seed) * dt * 0.18;
+    dustPos[i3 + 1] += dt * (0.06 + 0.09 * Math.sin(now * 0.0006 + seed * 1.7));
+    dustPos[i3 + 2] += Math.cos(now * 0.0007 + seed * 2.1) * dt * 0.15;
+    if (dustPos[i3 + 1] > DUST_BOX.y + DUST_BOX.yOff) {
+      dustPos[i3 + 1] = DUST_BOX.yOff;
+      dustPos[i3]     = THREE.MathUtils.randFloatSpread(DUST_BOX.x);
+      dustPos[i3 + 2] = THREE.MathUtils.randFloatSpread(DUST_BOX.z);
+    }
+    if (Math.abs(dustPos[i3])     > DUST_BOX.x / 2) dustPos[i3]     *= -0.98;
+    if (Math.abs(dustPos[i3 + 2]) > DUST_BOX.z / 2) dustPos[i3 + 2] *= -0.98;
+  }
+  dustAttrib.needsUpdate = true;
+}
+
+// ---------- Components ----------
+const COIL_POS = new THREE.Vector3(-1.5, 0, 0);
+const COIL_Y = 0.62, COIL_R = 0.34, COIL_LEN = 1.5, VIS_TURNS = 10;
+
+function helixPoints(turns, len, radius, yCenter) {
+  const pts = [];
+  const N = turns * 26;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const ang = Math.PI + t * turns * Math.PI * 2;
+    pts.push(new THREE.Vector3(
+      -len / 2 + len * t,
+      yCenter + radius * Math.cos(ang),
+      radius * Math.sin(ang)
+    ));
+  }
+  return pts;
+}
+const coilCurve = new THREE.CatmullRomCurve3(helixPoints(VIS_TURNS, COIL_LEN, COIL_R, COIL_Y));
+const coilMesh = mesh(new THREE.TubeGeometry(coilCurve, 520, 0.026, 10, false), copperMat);
+const coilGroup = new THREE.Group();
+coilGroup.position.copy(COIL_POS);
+coilGroup.add(coilMesh);
+
+[-0.82, 0.82].forEach(x => {
+  const post = mesh(rbox(0.12, 0.34, 0.28, 0.02), woodMat);
+  post.position.set(x, 0.17, 0);
+  coilGroup.add(post);
+});
+const core = mesh(rbox(COIL_LEN + 0.35, 0.19, 0.19, 0.03), coreMat);
+core.position.set(0, COIL_Y, 0);
+coilGroup.add(core);
+scene.add(coilGroup);
+
+const battery = new THREE.Group();
+battery.position.set(-2.6, 0.35, 1.5);
+const batBody = mesh(rbox(0.9, 0.55, 0.55, 0.06), plasticMat);
+battery.add(batBody);
+const batBand = mesh(rbox(0.92, 0.2, 0.57, 0.05), redMat);
+battery.add(batBand);
+const batPos = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.08, 16), brassMat);
+batPos.position.set(0.28, 0.32, 0);
+battery.add(batPos);
+const batNeg = mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 16), steelMat);
+batNeg.position.set(-0.28, 0.3, 0);
+battery.add(batNeg);
+scene.add(battery);
+
+const resistor = new THREE.Group();
+resistor.position.set(-0.2, 0.35, 1.7);
+const resBody = mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.7, 20), plasticMat);
+resBody.rotation.z = Math.PI / 2;
+resistor.add(resBody);
+[-1, 1].forEach(s => {
+  const band = mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.05, 20), redMat);
+  band.rotation.z = Math.PI / 2;
+  band.position.x = s * 0.16;
+  resistor.add(band);
+});
+scene.add(resistor);
+
+const swGroup = new THREE.Group();
+swGroup.position.set(1.5, 0.35, 1.2);
+const swBase = mesh(rbox(0.7, 0.14, 0.42, 0.03), plasticMat);
+swGroup.add(swBase);
+[-0.22, 0.22].forEach(x => {
+  const term = mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 14), brassMat);
+  term.position.set(x, 0.1, 0);
+  swGroup.add(term);
+});
+const swLever = new THREE.Group();
+swLever.position.set(-0.22, 0.13, 0);
+const blade = mesh(rbox(0.46, 0.04, 0.06, 0.01), copperMat);
+blade.position.x = 0.23;
+swLever.add(blade);
+const knob = mesh(new THREE.SphereGeometry(0.06, 16, 12), redMat);
+knob.position.x = 0.46;
+swLever.add(knob);
+swGroup.add(swLever);
+scene.add(swGroup);
+
+const sparkGroup = new THREE.Group();
+const sparkCore = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), sparkMat.clone());
+const sparkGlow = new THREE.Mesh(
+  new THREE.SphereGeometry(0.26, 16, 12),
+  new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+);
+const sparkLight = new THREE.PointLight('#ffd27a', 0, 6);
+sparkGroup.add(sparkCore, sparkGlow, sparkLight);
+sparkGroup.position.set(1.72, 0.5, 1.2);
+scene.add(sparkGroup);
+
+const wireGroup = new THREE.Group();
+scene.add(wireGroup);
+function addWire(a, b, mat, bias = 0) {
+  const p1 = new THREE.Vector3(a.x + (a.x < 0 ? -0.15 : 0.15), 0.1, a.z + 0.2);
+  const p2 = new THREE.Vector3((a.x + b.x) / 2 + bias, 0.05, Math.max(a.z, b.z) + 0.3);
+  const p3 = new THREE.Vector3(b.x + (b.x < 0 ? 0.1 : -0.1), 0.1, b.z - 0.15);
+  const curve = new THREE.CatmullRomCurve3([a.clone(), p1, p2, p3, b.clone()]);
+  wireGroup.add(mesh(new THREE.TubeGeometry(curve, 70, 0.016, 8, false), mat));
+}
+addWire(new THREE.Vector3(COIL_POS.x + 0.9, 0.36, 0), new THREE.Vector3(1.3, 0.45, 1.05), wireRed, 0.2);
+addWire(new THREE.Vector3(1.72, 0.45, 1.2), new THREE.Vector3(0.15, 0.35, 1.7), wireDark, 0.1);
+addWire(new THREE.Vector3(-0.55, 0.35, 1.7), new THREE.Vector3(-2.35, 0.55, 1.5), wireDark, -0.2);
+addWire(new THREE.Vector3(-2.85, 0.55, 1.5), new THREE.Vector3(COIL_POS.x - 0.9, 0.36, 0), wireRed, -0.1);
+
+const fieldRings = new THREE.Group();
+for (let i = 0; i < 3; i++) {
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(0.46 + i * 0.1, 0.012, 8, 40),
+    new THREE.MeshBasicMaterial({ color: '#c9a227', transparent: true, opacity: 0.3 })
+  );
+  torus.rotation.y = Math.PI / 2;
+  torus.position.set(-0.45 + i * 0.45, COIL_Y, 0);
+  fieldRings.add(torus);
+}
+coilGroup.add(fieldRings);
+
+// ---------- Parts metadata ----------
+const PARTS = {
+  coil: {
+    name: 'الملف (الوشيعة)', en: 'Inductor Coil', note: 'قلب التجربة',
+    fn: 'ملف من سلك نحاسي معزول بعدد لفات N. عند تغيّر التيار فيه يتغيّر الفيض المغناطيسي الذي يخترقه، فتتولد فيه قوة دافعة محتثة تعاكس التغير (الحث الذاتي).',
+    list: ['زيادة عدد اللفات تزيد معامل الحث الذاتي L.', 'وجود القلب الحديدي يضاعف L عدة مرات.', 'L تقاس بالهنري (H).'],
+    place: 'في منتصف الطاولة.'
+  },
+  core: {
+    name: 'القلب الحديدي', en: 'Iron Core', note: 'يزيد الفيض',
+    fn: 'قضيب من الحديد المطاوع يوضع داخل الملف. لأنه عالي النفاذية المغناطيسية، يزيد الفيض المغناطيسي الناتج عن التيار، وبالتالي يزيد معامل الحث الذاتي L.',
+    list: ['بدون قلب: L صغير.', 'مع قلب حديدي: L يكبر نحو 6 أضعاف.'],
+    place: 'داخل الملف على طول محوره.'
+  },
+  battery: {
+    name: 'البطارية', en: 'DC Battery', note: 'مصدر التيار',
+    fn: 'مصدر للتيار المستمر (12V). عند غلق الدائرة يبدأ التيار بالازدياد تدريجيًا (وليس فورًا) بسبب الحث الذاتي للملف.',
+    place: 'على يسار الطاولة.'
+  },
+  resistor: {
+    name: 'المقاومة', en: 'Resistor', note: 'تحدد شدة التيار',
+    fn: 'مقاومة كهربائية (10Ω) تحدد شدة التيار النهائي في الدائرة (I = V/R = 1.2A) وتحمي الدائرة.',
+    place: 'بين المفتاح والبطارية.'
+  },
+  switch: {
+    name: 'المفتاح', en: 'Switch', note: 'غلق/فتح الدائرة',
+    fn: 'عند غلقه يزداد التيار تدريجيًا فتتولد قوة دافعة محتثة معاكسة (إشارة سالبة). وعند فتحه يهبط التيار بسرعة فتتولد قوة دافعة كبيرة بالاتجاه المعاكس تسبب شرارة بين طرفي المفتاح.',
+    list: ['الشرارة تحدث لحظة الفتح.', 'كلما كبر L زادت شدة الشرارة.'],
+    place: 'على يمين الطاولة.'
+  }
+};
+const PART_ORDER = ['coil', 'core', 'battery', 'resistor', 'switch'];
+
+// ---------- Info panel ----------
+const GENERAL_HTML = `
+<div class="info-title">الحث الذاتي</div>
+<div class="info-en">Self-Induction</div>
+<p class="info-fn">ظاهرة توليد قوة دافعة كهربائية محتثة في الملف نفسه نتيجة تغيّر التيار المار فيه (وبالتالي تغيّر الفيض المغناطيسي الذي يخترقه).</p>
+
+<div class="law-box">
+  <div class="law-title">قانون الحث الذاتي</div>
+  <div class="formula">L = N ΔΦ / ΔI</div>
+  <p>معامل الحث الذاتي L يساوي عدد اللفات N مضروبًا في تغيّر الفيض ΔΦ مقسومًا على تغيّر التيار ΔI، ويُقاس بالهنري (H).</p>
+</div>
+
+<div class="law-box">
+  <div class="law-title">القوة الدافعة المحتثة</div>
+  <div class="formula">ε<sub>ind</sub> = − L ΔI / Δt</div>
+  <p>الإشارة السالبة تعبّر عن قانون لنز: القوة الدافعة المحتثة تعاكس التغير في التيار.</p>
+</div>
+
+<p><b>العوامل المؤثرة على L:</b></p>
+<ul>
+  <li>شكل الملف وطوله.</li>
+  <li>عدد لفاته N.</li>
+  <li>نوع مادة القلب (هواء / حديد).</li>
+</ul>
+
+<p><b>ماذا يحدث عند غلق الدائرة؟</b><br>يزداد التيار تدريجيًا ← يزداد الفيض ← تتولد قوة دافعة محتثة تعاكس الزيادة (إشارة سالبة).</p>
+<p><b>ماذا يحدث عند فتح الدائرة؟</b><br>يهبط التيار بسرعة ← ينهار الفيض ← تتولد قوة دافعة كبيرة معاكسة تظهر على شكل شرارة بين طرفي المفتاح.</p>
+
+<details>
+  <summary>مثال من الملزمة (ص24)</summary>
+  <p><b>مثال 1:</b> ملف 800 لفة يمر فيه تيار شدته 6mA، والفيض 3×10⁻⁸ Wb.<br>
+  L = N ΔΦ/ΔI = 800 × (3×10⁻⁸ / 6×10⁻³) = 400×10⁻⁵ H.</p>
+  <p><b>مثال 2:</b> ملف 1000 لفة، L = 5mH، يتغير التيار من 4A إلى 0 خلال 0.2s.<br>
+  ΔΦ = 20×10⁻⁶ Wb، ε = −N ΔΦ/Δt = −0.1 V.</p>
+</details>
+
+<div class="law-box">
+  <div class="law-title">حاسبة الحث الذاتي</div>
+  <div class="calc">
+    <label>عدد اللفات N <input id="calcN" type="number" value="800" min="1" /></label>
+    <label>تغير الفيض ΔΦ (Wb) <input id="calcPhi" type="number" value="0.00000003" step="any" /></label>
+    <label>تغير التيار ΔI (A) <input id="calcI" type="number" value="0.006" step="any" /></label>
+    <button id="calcBtn" type="button" class="wide">احسب L</button>
+    <div id="calcOut" class="calc-out" hidden></div>
+  </div>
+</div>
+`;
+
+function buildPartList() {
+  partList.innerHTML = '';
+  PART_ORDER.forEach(id => {
+    const p = PARTS[id];
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.innerHTML = `<span>${p.name}</span><small>${p.note || ''}</small>`;
+    btn.addEventListener('click', () => { selectPart(id); if (mobileQuery.matches) showTab('info'); });
+    li.appendChild(btn);
+    partList.appendChild(li);
+  });
+}
+
+function renderInfo(id) {
+  if (!id) {
+    infoEl.innerHTML = GENERAL_HTML;
+    wireCalculator();
+    return;
+  }
+  const p = PARTS[id];
+  if (!p) { renderInfo(null); return; }
+  let html = `
+    <div class="info-title">${p.name}</div>
+    <div class="info-en">${p.en}</div>
+    <p class="info-fn">${p.fn}</p>
+  `;
+  if (p.list && p.list.length) {
+    html += '<ul>' + p.list.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  }
+  if (p.place) html += `<p class="info-place">أين يوجد: ${p.place}</p>`;
+  html += `<button type="button" id="backInfo" style="margin-top:10px">عرض القوانين والشرح العام</button>`;
+  infoEl.innerHTML = html;
+  const back = infoEl.querySelector('#backInfo');
+  if (back) back.addEventListener('click', () => selectPart(null));
+  infoEl.scrollTop = 0;
+}
+
+function wireCalculator() {
+  const btn = infoEl.querySelector('#calcBtn');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const N = parseFloat(infoEl.querySelector('#calcN').value) || 0;
+    const dPhi = parseFloat(infoEl.querySelector('#calcPhi').value) || 0;
+    const dI = parseFloat(infoEl.querySelector('#calcI').value) || 0;
+    const out = infoEl.querySelector('#calcOut');
+    if (dI === 0) {
+      out.hidden = false;
+      out.innerHTML = '<b>لا يمكن القسمة على صفر</b> — أدخل ΔI ≠ 0.';
+      return;
+    }
+    const L = N * dPhi / dI;
+    out.hidden = false;
+    out.innerHTML = `L = N ΔΦ/ΔI = <b>${L.toExponential(3)} H</b><br>وبالهنري: ${L.toFixed(6)} H`;
+  });
+}
+
+let selectedId = null;
+function selectPart(id) {
+  selectedId = id;
+  renderInfo(id);
+  partList.querySelectorAll('button').forEach((btn, i) => {
+    btn.classList.toggle('active', PART_ORDER[i] === id);
+  });
+}
+
+// ---------- State ----------
+const state = {
+  closed: false,
+  turns: 800,
+  coreOn: true,
+  auto: false,
+  autoT: 0,
+  I: 0,
+  dI: 0,
+  flux: 0,
+  emf: 0,
+  L: L_BASE,
+  spark: 0,
+  samples: [],
+  switchAngle: 0.55
+};
+state.L = computeL();
+
+function computeL() {
+  const base = L_BASE * (state.turns / 800);
+  return state.coreOn ? base * CORE_FACTOR : base;
+}
+
+// ---------- UI ----------
+const curOut = document.getElementById('curOut');
+const fluxOut = document.getElementById('fluxOut');
+const dIOut = document.getElementById('dIOut');
+const emfOut = document.getElementById('emfOut');
+const lOut = document.getElementById('lOut');
+const energyOut = document.getElementById('energyOut');
+const signOut = document.getElementById('signOut');
+const turnsInput = document.getElementById('turns');
+const turnsVal = document.getElementById('turnsVal');
+const switchToggle = document.getElementById('switchToggle');
+const coreToggle = document.getElementById('coreToggle');
+const autoBtn = document.getElementById('autoBtn');
+const sparkBtn = document.getElementById('sparkBtn');
+const resetBtn = document.getElementById('resetBtn');
+const soundBtn = document.getElementById('sound');
+const tabButtons = [...document.querySelectorAll('.tabs [data-tab]')];
+
+function showTab(name) {
+  document.body.dataset.tab = name;
+  tabButtons.forEach(btn => {
+    const sel = btn.dataset.tab === name;
+    btn.setAttribute('aria-selected', String(sel));
+    btn.tabIndex = sel ? 0 : -1;
+  });
+  requestAnimationFrame(applyViewOffset);
+}
+tabButtons.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+
+function syncToggles() {
+  switchToggle.setAttribute('aria-pressed', String(state.closed));
+  coreToggle.setAttribute('aria-pressed', String(state.coreOn));
+  autoBtn.textContent = state.auto ? 'إيقاف الفتح/الغلق التلقائي' : 'فتح/غلق تلقائي';
+  autoBtn.setAttribute('aria-pressed', String(state.auto));
+}
+
+function setSwitch(closed, byUser = true) {
+  if (state.closed === closed) return;
+  state.closed = closed;
+  if (closed) {
+    setStatus('أُغلق المفتاح: التيار يزداد تدريجيًا، والفيض يزداد، فتتولد قوة دافعة محتثة تعاكس الزيادة (إشارة سالبة).');
+  } else {
+    state.spark = SPARK_DURATION;
+    playSpark();
+    setStatus('فُتح المفتاح: التيار يهبط بسرعة، فينهار الفيض وتتولد قوة دافعة كبيرة معاكسة تظهر على شكل شرارة.');
+  }
+  syncToggles();
+}
+
+switchToggle.addEventListener('click', () => setSwitch(!state.closed));
+switchToggle.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setSwitch(!state.closed); }
+});
+coreToggle.addEventListener('click', () => {
+  state.coreOn = !state.coreOn;
+  state.L = computeL();
+  core.visible = state.coreOn;
+  setStatus(state.coreOn ? 'أُدخل القلب الحديدي: زاد الفيض وزاد معامل الحث الذاتي L.' : 'أُخرج القلب الحديدي: قلّ الفيض وقلّ معامل الحث الذاتي L.');
+  syncToggles();
+});
+coreToggle.addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); coreToggle.click(); }
+});
+
+turnsInput.addEventListener('input', () => {
+  state.turns = +turnsInput.value;
+  turnsVal.textContent = String(state.turns);
+  state.L = computeL();
+});
+
+autoBtn.addEventListener('click', () => {
+  state.auto = !state.auto;
+  state.autoT = 0;
+  syncToggles();
+  if (state.auto) {
+    setStatus('الفتح والغلق التلقائي: راقب الفرق بين لحظة الغلق (زيادة تدريجية) ولحظة الفتح (شرارة).');
+  } else {
+    setStatus('توقف الفتح/الغلق التلقائي.');
+  }
+});
+
+sparkBtn.addEventListener('click', () => {
+  state.spark = SPARK_DURATION;
+  playSpark();
+  setStatus('شرارة اصطناعية: تظهر بين طرفي المفتاح لحظة فتح الدائرة.');
+});
+
+resetBtn.addEventListener('click', () => {
+  state.closed = false;
+  state.auto = false;
+  state.autoT = 0;
+  state.I = 0; state.dI = 0; state.flux = 0; state.emf = 0;
+  state.spark = 0;
+  state.samples = [];
+  state.turns = 800;
+  state.coreOn = true;
+  state.L = computeL();
+  turnsInput.value = '800';
+  turnsVal.textContent = '800';
+  core.visible = true;
+  syncToggles();
+  setStatus('أُعيدت التجربة إلى البداية: المفتاح مفتوح، التيار صفر.');
+  drawGraph();
+});
+
+function setStatus(text) { statusEl.textContent = text; }
+
+// ---------- Sound ----------
+const sound = { ctx: null, master: null, enabled: true };
+function audioContext() {
+  if (!sound.ctx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    sound.ctx = new Ctx();
+    sound.master = sound.ctx.createGain();
+    sound.master.gain.value = 0.5;
+    sound.master.connect(sound.ctx.destination);
+  }
+  if (sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function noiseBurst({ start = 0, duration = 0.05, freq = 3500, q = 2, gain = 0.4 }) {
+  const ctx = audioContext();
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass'; filter.frequency.value = freq; filter.Q.value = q;
+  const env = ctx.createGain(); env.gain.value = gain;
+  src.connect(filter).connect(env).connect(sound.master);
+  src.start(ctx.currentTime + start);
+}
+function playSpark() {
+  if (!sound.enabled) return;
+  noiseBurst({ duration: 0.08, freq: 4200, q: 2.5, gain: 0.55 });
+  noiseBurst({ start: 0.03, duration: 0.05, freq: 2600, q: 3, gain: 0.3 });
+}
+soundBtn.addEventListener('click', e => {
+  sound.enabled = !sound.enabled;
+  e.currentTarget.textContent = sound.enabled ? 'الصوت: تشغيل' : 'الصوت: إيقاف';
+  e.currentTarget.setAttribute('aria-pressed', String(sound.enabled));
+});
+
+// ---------- Graph ----------
+function drawGraph() {
+  const w = graphCanvas.clientWidth;
+  const h = graphCanvas.clientHeight;
+  if (!w || !h) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+  if (graphCanvas.width !== tw || graphCanvas.height !== th) {
+    graphCanvas.width = tw; graphCanvas.height = th;
+  }
+  gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  gctx.clearRect(0, 0, w, h);
+  gctx.fillStyle = 'rgba(0,0,0,0.16)';
+  gctx.fillRect(0, 0, w, h);
+
+  const mid = h / 2;
+  gctx.strokeStyle = 'rgba(236,228,212,0.16)';
+  gctx.lineWidth = 1;
+  gctx.beginPath(); gctx.moveTo(0, mid); gctx.lineTo(w, mid); gctx.stroke();
+
+  gctx.fillStyle = 'rgba(180,188,183,0.75)';
+  gctx.font = '10px Tajawal, Arial';
+  gctx.textAlign = 'right';
+  gctx.fillText('+', w - 6, 12);
+  gctx.fillText('0', w - 6, mid + 3);
+  gctx.fillText('−', w - 6, h - 6);
+
+  const now = performance.now() / 1000;
+  const windowSec = 6;
+  const samples = state.samples;
+  if (samples.length > 1) {
+    for (let i = 1; i < samples.length; i++) {
+      const a = samples[i - 1], b = samples[i];
+      if (b.t < now - windowSec) continue;
+      const x1 = w - ((now - a.t) / windowSec) * w;
+      const x2 = w - ((now - b.t) / windowSec) * w;
+      const v1 = clamp(a.v / 8, -1, 1);
+      const v2 = clamp(b.v / 8, -1, 1);
+      const y1 = mid - v1 * (mid - 12);
+      const y2 = mid - v2 * (mid - 12);
+      gctx.strokeStyle = (a.v + b.v) >= 0 ? '#6fd98a' : '#ff8a65';
+      gctx.lineWidth = 2;
+      gctx.beginPath(); gctx.moveTo(x1, y1); gctx.lineTo(x2, y2); gctx.stroke();
+    }
+  }
+}
+
+// ---------- Readouts ----------
+function fmtSigned(v, d) {
+  const eps = Math.pow(10, -d) * 0.5;
+  const s = Math.abs(v) < eps ? 0 : v;
+  return (s > 0 ? '+' : '') + s.toFixed(d);
+}
+let lastUI = 0;
+function updateReadouts() {
+  curOut.textContent = `${state.I.toFixed(2)} A`;
+  fluxOut.textContent = `${fmtSigned(state.flux * 1000, 1)} mWb`;
+  dIOut.textContent = `${fmtSigned(state.dI, 1)} A/s`;
+  emfOut.textContent = `${fmtSigned(state.emf, 2)} V`;
+  lOut.textContent = `${state.L.toFixed(2)} H`;
+  energyOut.textContent = `${(0.5 * state.L * state.I * state.I).toFixed(2)} J`;
+
+  if (state.spark > 0) {
+    signOut.className = 'sign spark';
+    signOut.textContent = 'لحظة الفتح: شرارة بين طرفي المفتاح ⚡';
+  } else if (state.closed) {
+    signOut.className = 'sign neg';
+    signOut.textContent = 'الدائرة مغلقة: قوة دافعة محتثة معاكسة (سالب)';
+  } else if (Math.abs(state.emf) > 0.15) {
+    signOut.className = 'sign pos';
+    signOut.textContent = 'الدائرة مفتوحة: قوة دافعة معاكسة (موجب)';
+  } else {
+    signOut.className = 'sign';
+    signOut.textContent = 'الدائرة مفتوحة: التيار صفر';
+  }
+}
+
+// ---------- Animation ----------
+let lastFrame = performance.now();
+let lastSample = 0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+  lastFrame = now;
+
+  if (state.auto) {
+    state.autoT += dt;
+    const cycle = 2.4;
+    const phase = state.autoT % cycle;
+    const shouldClose = phase < cycle / 2;
+    if (shouldClose !== state.closed) setSwitch(shouldClose, false);
+  }
+
+  const target = state.closed ? I_MAX : 0;
+  const prevI = state.I;
+  const tau = state.L / R_CIRCUIT * 0.05 + 0.04;
+  const alpha = Math.min(1, dt / tau);
+  state.I += (target - state.I) * alpha;
+  if (state.I < 0.001) state.I = 0;
+  const dI = (state.I - prevI) / dt;
+  state.dI += (dI - state.dI) * Math.min(1, dt * 20);
+
+  const fluxScale = 0.004 * (state.turns / 800) * (state.coreOn ? 2.2 : 0.6);
+  state.flux = fluxScale * state.I;
+  let emf = -state.L * state.dI;
+  if (!state.closed && state.spark > 0) emf *= 2.2;
+  state.emf = emf;
+
+  if (state.spark > 0) {
+    state.spark = Math.max(0, state.spark - dt);
+    const t = state.spark / SPARK_DURATION;
+    const flicker = 0.55 + 0.45 * Math.sin(now * 0.09);
+    sparkCore.material.opacity = t * flicker;
+    sparkCore.scale.setScalar(0.6 + (1 - t) * 1.6);
+    sparkGlow.material.opacity = t * 0.55 * flicker;
+    sparkGlow.scale.setScalar(0.8 + (1 - t) * 2.2);
+    sparkLight.intensity = t * 5 * flicker;
+  } else {
+    sparkCore.material.opacity = 0;
+    sparkGlow.material.opacity = 0;
+    sparkLight.intensity = 0;
+  }
+
+  const targetAngle = state.closed ? 0 : 0.55;
+  state.switchAngle += (targetAngle - state.switchAngle) * Math.min(1, dt * 12);
+  swLever.rotation.z = state.switchAngle;
+
+  const glow = clamp(state.I / I_MAX, 0, 1);
+  if (!coilMesh.material.emissive) coilMesh.material.emissive = new THREE.Color();
+  coilMesh.material.emissive.set('#ff9a3c');
+  coilMesh.material.emissiveIntensity = glow * 0.35;
+  fieldRings.children.forEach((r, i) => {
+    r.material.opacity = 0.12 + glow * 0.5 * (1 - i * 0.18);
+    r.scale.setScalar(0.92 + glow * 0.14);
+  });
+
+  if (!core.material.emissive) core.material.emissive = new THREE.Color();
+  core.material.emissive.set('#7a5a1a');
+  core.material.emissiveIntensity = glow * 0.25;
+
+  updateDust(dt, now);
+
+  const nowSec = now / 1000;
+  if (nowSec - lastSample > 0.035) {
+    lastSample = nowSec;
+    state.samples.push({ t: nowSec, v: state.emf });
+    if (state.samples.length > 500) state.samples.shift();
+    while (state.samples.length && state.samples[0].t < nowSec - 6.6) state.samples.shift();
+  }
+  if (nowSec - lastUI > 0.06) {
+    lastUI = nowSec;
+    updateReadouts();
+    drawGraph();
+  }
+
+  controls.update();
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+
+// ---------- Init ----------
+window.addEventListener('resize', fitCamera);
+if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', fitCamera);
+
+buildPartList();
+renderInfo(null);
+selectPart(null);
+core.visible = state.coreOn;
+syncToggles();
+setStatus('المفتاح مفتوح والتيار صفر. اضغط المفتاح (أو زر الفتح/الغلق التلقائي) لبدء التجربة.');
+fitCamera();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
